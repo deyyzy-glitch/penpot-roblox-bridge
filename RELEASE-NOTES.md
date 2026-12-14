@@ -4,28 +4,37 @@ You can now send several boards from Penpot, choose which one to import in Studi
 
 ## Updating to 4.0
 
-Download the [Windows helper](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotBridge-Windows-x64.zip) and [Studio plugin](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotRoblox.rbxmx) together. Save any pending work before closing the old helper. Extract the new ZIP into a fresh folder, run **Start-Penpot-Bridge.cmd** and reopen the Penpot companion. Replace the old Studio plugin and restart Studio.
+Download the [Windows helper](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotBridge-Windows-x64.zip) and [Studio plugin](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotRoblox.rbxmx) together. Save any pending work before closing the old helper. Extract the new ZIP into a fresh folder and run **Start-Penpot-Bridge.cmd**. Replace the old Studio plugin, restart Studio and reopen the Penpot companion. Keep only one copy of the Studio plugin enabled.
 
 For a first installation, follow the [setup guide](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/README.md#set-up-once).
 
 ## A new Studio workspace
 
-- **Import** keeps your design, destination and import settings together. **Review** shows layer changes, new uploads and replacements before you apply them.
-- **Find tools** searches individual options as well as pages. Search for *design values* to jump straight to that setting.
-- **Verify** shows findings after you run a check. Open a finding to inspect the affected object. For a visual comparison, use **Tools → Compare PNGs**.
+- **Import** keeps your design, destination and import settings together. **Review** shows layer changes, new uploads, local edits that will be kept and objects that need replacement. Use **Inspect & adjust** to look at individual layers before applying the import.
+- **Find tools** searches individual options as well as pages. Search for *design values* to jump straight to that setting, or *3D preview* to find the model preview.
+- **Verify** checks the imported objects without changing them. Open a finding to select the affected object. The overlap scan checks nearby elements on larger layouts and reports when the scan is partial.
+- **Compare PNGs** under **Tools** overlays two screenshots so you can check differences in appearance. Capture both views at the same size for a useful comparison.
 
 ## More ways to bring in a design
 
-- **Board inbox** lets you send multiple boards together and receive them individually. Sending the same board again updates its entry. The inbox is temporary, so download a portable bundle if you need a lasting copy.
-- **Import saved design** opens the helper’s file picker. Choose a board from a current-format `.penpot` archive and send it to Studio or save a bundle. Direct file import inside Studio is experimental and best suited to simple boards.
+- **Board inbox** lets you send multiple boards together and receive them individually. It holds up to 20 boards within a combined 96 MB limit. Sending the same board updates its entry. Restarting the helper clears the inbox, so download a portable bundle if you need a lasting copy.
+- **Import saved design** opens the helper’s file picker. Choose a board from a current-format `.penpot` archive and send it to Studio or save a bundle. Direct file import inside Studio is experimental and best suited to simple boards. Use the Penpot companion when complex artwork needs Penpot’s renderer.
 - **Verification feedback** lets you return findings to Penpot for a board received through the inbox. Refresh the inbox in Penpot to see the report.
 
 ## Layout, images and reusable UI
 
 - **Responsive sizing** follows supported Penpot constraints when a container changes size. **Advanced rendering** offers separate controls for rounded clipping, gradient counters and outlines, grid spans and growing column labels.
-- **Template fields** let one Studio component display a different title, price or icon for each instance. Map the component once and reuse it across the design.
+- **Template fields** let one Studio component display a different title, price or icon for each instance. For a shop, map the card once, then use Penpot to set the content of each card while keeping the template’s Studio scripts and children.
 - **Image trimming** removes transparent borders while keeping the artwork in position. Skipped layers are also excluded from exported parent images.
-- **Windows upload setup** can remember your Roblox upload key on this PC. Native UI transfers still work without a key.
+- **Windows upload setup** can remember your Roblox upload key on this PC. Native UI imports still work without a key.
+
+## Fixes
+
+- Downloading a portable bundle no longer replaces the board waiting to be received in Studio.
+- If the objects that would be replaced change after Review, Studio asks you to review them again, even when the replacement count stays the same.
+- Mapped templates now follow the design’s anchoring, initial visibility and fill sizing.
+- Smooth corner artwork no longer takes up a slot in a native list layout. Hidden or zero-strength blur no longer causes unnecessary image exports.
+- Supported spacing expressions can use Penpot’s resolved value in the default theme.
 
 [Interface guide](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/docs/UI-GUIDE.md) · [Troubleshooting](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/docs/TROUBLESHOOTING.md)
 
