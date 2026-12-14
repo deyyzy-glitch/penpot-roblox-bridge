@@ -1,6 +1,29 @@
 # Feature guide
 
-[Back to setup](../README.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Back to setup](../README.md) · [Interface guide](UI-GUIDE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+This guide covers Penpot Bridge 4.0. Use the interface guide for step-by-step setup and import instructions.
+
+- [Send and receive designs](#send-and-receive-designs)
+- [Review and reimport](#review-and-reimport)
+- [Layer controls, references and templates](#layer-controls-references-and-templates)
+- [Verify import](#verify-import)
+- [Responsive sizing and advanced rendering](#responsive-sizing-and-advanced-rendering)
+- [What imports](#what-imports)
+- [Studio tools](#studio-tools)
+
+## Send and receive designs
+
+- **From Penpot:** Select a layer, group or board and use **Prepare selection → Send to Studio**. In Studio, **Receive from Penpot** opens the latest design sent.
+- **Board inbox:** Send several selected boards from Penpot and pick one at a time in Studio. The helper keeps the latest revision of each board, up to 20 boards and 96 MB combined. Restarting the helper clears the inbox.
+- **Saved Penpot files:** Search **Find tools** for **Import saved design** to open the helper's file picker. Choose a board from a current-format `.penpot` archive, then send it or save a bundle. Direct file import inside Studio is experimental and best suited to simple boards. Use the Penpot companion when an effect or complex layer needs Penpot's renderer.
+- **Portable bundles:** Download a bundle to keep a copy of the prepared design and its image data. Open it later with **Open JSON bundle** in Studio. Downloading does not replace the board already waiting to be received.
+
+## Review and reimport
+
+Choose **Review import** to see creations, updates, preserved local edits, new uploads and proposed replacements before applying the design. Select a change row to locate its existing Studio object when available. **Inspect & adjust** lets you review individual layers and image mappings before applying.
+
+Reimport the same source board into the same destination to update compatible instances without replacing them. Local edits to managed properties are preserved by default. **Use design values** applies the latest design values to unlocked properties. `P2R_Locks` accepts comma-separated property names or `*`. Removed objects are retained. If the set of objects that would be replaced changes after Review, the plugin asks you to review again before applying. An approved replacement may require reconnecting references. Each import can be reversed with Studio's Undo.
 
 ## Layer controls, references and templates
 
@@ -30,13 +53,32 @@ References use source IDs and survive renames and moves inside the wrapper. Rebi
 
 In Studio, select your existing template GuiObject in Explorer, open **Templates → Map a component**, enter a key such as `PrimaryButton`, and click **Map selected component**. Use the same key in Penpot. Mappings are stored in this place's ServerStorage registry, not on GitHub or in your helper. Clones preserve your template children and scripts and remove copied importer ownership attributes. Only use templates whose scripts you intend to run in the finished game. Mapping again refreshes its revision; existing clones are replaced only after reviewing and enabling **Allow object replacement**. Previous instances remain retained, with retired template scripts disabled to avoid duplicate execution. Ordinary reimports preserve clone identity and local edits.
 
+### Template fields
+
+One mapped Studio component can show different content per instance. Inside a template, mark supported children with **Templates → Mark a template field**. For a shop card, mark its label, price and picture as **Title**, **Price** and **Icon**, then map the whole card. Matching Penpot layers can supply those values while the Studio template supplies the rest of the artwork, its children and scripts. See [the shop card example](UI-GUIDE.md#reuse-a-studio-component).
+
 ## Verify import
 
 The Studio plugin's **Verify** page includes **Run verification**. Receive the same design or open its uploaded bundle first, select an imported container if there are several copies, then run verification. The received design stays available for the current plugin session; receive it again after restarting Studio. Verification compares that export, not unsent edits still in Penpot.
 
 Findings check imported identities, classes, parenting, engine-normalized properties (including fonts and image references), visible text fitting, image loading, and new overlaps between previously separate siblings. Click a finding to select the affected object or the nearest available imported parent. Verification does not change or repair the imported UI. Local changes and locks are informational; missing image references remain errors. Declared font substitutions are notes, not proof of identical glyph appearance.
 
-This is programmed verification and needs no AI account. It does not compare screenshots, prove pixel-perfect fidelity, or establish whether a not-yet-loaded image is permanently unavailable. Hidden text is skipped. New-overlap checks exclude intentional design overlaps, rotated groups and scrolling regions, and stop after 10,000 sibling pairs. The panel shows the first 150 findings; resolve those and verify again for further findings.
+Verification needs no AI account. It does not compare screenshots, prove pixel-perfect fidelity, or establish whether a not-yet-loaded image is permanently unavailable. Hidden text is skipped. The new-overlap check compares actual Studio bounds for eligible siblings and uses a spatial grid in larger groups. Intentional design overlaps, rotated elements and scrolling regions are outside the check. The scan has a work limit; if it stops early, Verify reports **Partial overlap scan**. The first 150 findings are shown in the panel.
+
+For a board received through the inbox, use **Send findings to Penpot** while that revision is available. Refresh the inbox in Penpot to see the report. Sending findings does not edit the source design. To compare appearance separately, use **Tools → Compare PNGs** with two captures made at the same size and cropped to the same bounds.
+
+## Responsive sizing and advanced rendering
+
+**Responsive sizing** is off by default. Enable it in **Import settings** to follow supported Penpot constraints when a parent container changes size. Unsupported combinations still use measured placement. Imported UI does not automatically redesign itself for mobile; test at the sizes your game uses.
+
+The options under **Advanced rendering** are off by default and only affect compatible layers. Enable them individually and review the result:
+
+| Option | What it does |
+| --- | --- |
+| **Clip rounded cards** | Preserves rounded child clipping for eligible cards. |
+| **Live gradient counters** and **Live gradient outlines** | Keep supported gradient text or outlines native when the conversion can preserve them. |
+| **Flexible grid spans** | Fits compatible, explicitly placed cells to even tracks, including cells that span more than one track. This is separate from native uniform grids. |
+| **Grow column labels** | Lets eligible column labels grow with their text. |
 
 ## Native uniform grids
 
@@ -47,6 +89,10 @@ Only equal-size, visible, unrotated, fixed-size cells in a contiguous top-left g
 Turning the option off and reimporting restores measured placement. Removed grid components are retained outside the rendered hierarchy, preserving slot instances and references. The verifier uses the same option as import. Existing bundles without grid metadata continue importing with measured positions.
 
 ## What imports
+
+Native frames, labels, buttons, supported corners and shadows, solid strokes, compatible gradients, measured desktop positions and supported layouts. Name an element with `[button]` to create a button when behavior tags are enabled.
+
+Vectors, image fills and unsupported effects can use transparent image surfaces while keeping supported controls and surrounding layout editable. Baked visuals are changed in Penpot and re-exported. Image exports can use up to 2× resolution, capped at 1024 pixels per dimension. For unsupported layout combinations, use measured placement and review the result at your target size.
 
 ### Text and native opacity
 
@@ -79,7 +125,7 @@ Mixed paragraph alignment/line height, nonzero letter spacing, RTL, image/gradie
 
 ### Design tokens and optional runtime themes
 
-**Preserve design-token bindings** is enabled by default. Local-file token sets, theme definitions, raw values/aliases and shape-property references travel with the document. Native design values continue to synchronize through normal reimports.
+**Preserve design-token bindings** is enabled by default. Token sets, theme definitions, raw values and supported shape bindings travel with the document when Penpot exposes them. For the connected token source exposed by Penpot, Bridge keeps a shared binding only when it can identify and resolve it. If a binding is unavailable or ambiguous, the exported appearance keeps its visible value instead. Native design values continue to synchronize through normal reimports.
 
 Enable **Generate a runtime theme module** to add a ModuleScript named **Penpot Theme** under the imported wrapper. It does not execute automatically. A LocalScript under that wrapper can use:
 
@@ -93,7 +139,7 @@ print(result.applied, result.skipped)
 
 `theme.Data` retains the exported definitions, aliases and resolved palettes. A selected theme replaces its own theme group while keeping base sets and other active groups. Runtime application respects P2R_Locks and excludes retired objects and nested imports. It never executes token expressions as code.
 
-Initial runtime mappings cover solid native fill colors, tintable icon colors, plain-text font families/sizes/weights, dimensions, rotation, supported corner radii, solid stroke colors/widths, padding and list gaps. Simple aliases and literal numeric/px values resolve per exported theme. Complex expressions, composite typography/shadows, unsupported color formats and unmapped bindings remain recorded with warnings. They are not evaluated at runtime. Connected-library catalogs are not exported in this version. RichText span formatting and colors baked into artwork need re-exporting; a whole-label theme does not replace their runs.
+Initial runtime mappings cover solid native fill colors, tintable icon colors, plain-text font families/sizes/weights, dimensions, rotation, supported corner radii, solid stroke colors/widths, padding and list gaps. Simple aliases and literal numeric or pixel values resolve per exported theme. For supported spacing expressions, the default palette can also use the resolved number Penpot supplies. Other unsupported values, such as composite typography and shadows, remain recorded with warnings; expressions are never evaluated at runtime. RichText span formatting and colors baked into artwork need re-exporting; a whole-label theme does not replace their runs.
 
 ### Tintable icons, glows and image slicing
 
@@ -109,6 +155,12 @@ Click **Apply image settings** after edits. Sending remains disabled while any i
 
 In the slice editor, **Link Left / Right** or **Link Top / Bottom** keeps opposite insets equal while dragging, typing, or using arrow keys. Enabling a link matches Right to Left or Bottom to Top. **Reset slice guides** returns all four insets to zero while keeping slicing enabled, retaining the link choices, and leaving tint, glow and other image settings alone. Reset changes remain pending until applied.
 
+### Image trimming and packing
+
+Optional transparent-edge trimming crops eligible unrotated images while preserving their position in the imported design. It does not resample artwork. Trim is not combined with glow, edge dilation or nine-slice controls.
+
+In **Inspect & adjust**, eligible static icons without an existing mapping can be packed into one sprite sheet. Packing is opt-in. Calculate the sheet first to compare upload counts and image size, then review again after packing. Changing one icon can require replacing the whole sheet, so separate uploads can be better for artwork that changes often.
+
 ### Native effects, layouts and import quality
 
 Simple unequal corner radii and supported solid-color drop/inner shadows use native UICorner/UIShadow properties when Studio supports them. Compatibility PNGs are prepared alongside the design but are uploaded only when needed. Complex effects and clipped composited containers retain their image fallback. Native shadow softness can differ from Penpot; review it visually. Text shadows remain image-based.
@@ -119,15 +171,9 @@ The Studio **Review** page includes an **Import quality** report with totals and
 
 ### Optional smoothed corners
 
-Choose **Smooth — 60%** or **Smooth — 100%** in the Penpot companion. This is an intentional styling change, rather than an exact reproduction of Penpot's circular corners. It applies to eligible solid surfaces with radii up to 120px, opacity 100%, no shadow/blur and at most one solid inner stroke up to 120px. Containers that clip children and scrolling containers retain their original corners. Ineligible layers are reported instead of silently changed.
+Choose **Smooth — 60%** or **Smooth — 100%** in the Penpot companion. This is an intentional styling change, rather than an exact reproduction of Penpot's circular corners. It applies to eligible solid surfaces with radii up to 120px, opacity 100%, no shadow/blur and at most one solid inner stroke up to 120px. Containers that clip children and scrolling containers retain their original corners. Native layout containers use ordinary rounded corners rather than a smoothed image that could take up a layout slot. Ineligible layers are reported instead of silently changed.
 
 Smoothed surfaces are rendered once into compact transparent 2× images, uploaded through the existing image pipeline and displayed with 9-slice scaling. Their colors and corner shape are baked; edit those in Penpot and re-export. Native children and controls stay editable. No runtime Supercorner/EditableImage library is added to the game. Corner smoothing does not introduce rounded child clipping.
-
-Native frames, labels, buttons, supported corners/shadows, solid strokes, compatible gradients, measured desktop positions and supported row/column layouts. Name an element with `[button]` to create a button.
-
-Vectors, image fills and effects that Roblox cannot reproduce use transparent image surfaces. Complex typography and composited group effects can also use surfaces while keeping native controls and geometry. Baked visuals are changed in Penpot and re-exported; they are not editable native effects. Images use up to 2× resolution capped at 1024 pixels per dimension. Complex flex/grid uses measured positions. Desktop workflow only; automatic mobile redesign is outside scope.
-
-Reimport the same source board to update compatible instances. Local managed-property edits are preserved and reported. `P2R_Locks` accepts comma-separated property names or `*`. Removed objects are retained. Force and class-change options are explicit; changing classes retains the old instance and may require reconnecting references. Each apply uses Studio undo recording.
 
 ## Native gradients
 
@@ -137,4 +183,12 @@ Some Penpot ellipses have proportions that cannot be represented by the tested U
 
 The importer retains its bounded RGB-linear intermediate color samples because comparisons against actual Penpot PNGs still showed reduced error in a running Studio client after the Roblox release. Original authored stops and transparency are preserved, with a target of at most six color stops; existing sequences already above six keep their original stops. Colors remain approximate. High-contrast multi-stop gradients can still differ visibly, and Roblox has acknowledged a banding regression. Use Image mode when exact baked appearance matters.
 
-New native-gradient exports use document version 6. Update both the helper and Studio plugin for these exports; the importer still reads versions 1–5. An older Studio plugin rejects the newer format with an update message instead of silently dropping the radial fill. Use an up-to-date Studio build; no beta switch is required. Validation covers one Studio-hosted desktop client, not every device or a separately launched production client.
+Native-gradient exports use document version 6 or later. Update both the helper and Studio plugin together; the 4.0 importer still reads older design bundles. An older Studio plugin can reject a newer format with an update message. Use an up-to-date Studio build; no beta switch is required. Review the appearance on your target devices.
+
+## Studio tools
+
+Use **Find tools** to open a tool directly.
+
+- **3D preview:** Fit a selected display model in a `ViewportFrame` and adjust the framing for use in a UI.
+- **Meter template:** Create a reusable health or progress bar. Your game still supplies the value.
+- **Controller focus:** Inspect controller navigation and check how focus returns when a panel closes.
