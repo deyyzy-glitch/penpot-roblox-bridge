@@ -1,0 +1,4 @@
+# Keep bundled source byte counts identical on Windows and Unix.
+*.luau text eol=lf
+*.json text eol=lf
+*.cmd text eol=crlf
