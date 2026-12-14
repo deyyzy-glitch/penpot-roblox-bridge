@@ -60,3 +60,9 @@ SOFTWARE.
 ## Additional design references
 
 Native layout mapping was informed by https://github.com/lopi-py/figblox, and the import validation approach by https://github.com/xtrair/figma-to-roblox-ui. No implementation code from these projects is included. No code was copied from the repositories without a license identified during review.
+
+[Figlo](https://github.com/astrorehan/figlo) was reviewed during image optimization research. Penpot Bridge uses its own transparent-edge crop and does not include Figlo code.
+
+## Bundled Node.js runtime
+
+The portable Windows helper includes [Node.js](https://nodejs.org/). Its license and third-party notices are included in the Windows ZIP at `runtime/NODE-LICENSE.txt`.
