@@ -65,3 +65,5 @@ Your published game runs without the helper or the key.
 [More troubleshooting](docs/TROUBLESHOOTING.md) · [Interface guide](docs/UI-GUIDE.md) · [Feature reference](docs/FEATURES.md) · [Report an issue](https://github.com/deyyzy-glitch/penpot-roblox-bridge/issues)
 
 Free and open source under the [MIT license](LICENSE).
+
+[Third-party notices](THIRD-PARTY-NOTICES.md) · [Research credits](docs/RESEARCH-CREDITS.md)
