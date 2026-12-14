@@ -19,7 +19,12 @@ function Templates.resolve(options,key)
 end
 function Templates.clone(template)
  local root=template:Clone();assert(root,'Template could not be cloned')
- local function clean(i)for key in i:GetAttributes()do if key:sub(1,4)=='P2R_'then i:SetAttribute(key,nil)end end end
+ local function clean(i)
+  if i:IsA('ViewportFrame')then
+   local c=i:FindFirstChild('BridgePreviewCamera')
+   if c and c:IsA('Camera')then i.CurrentCamera=c end
+  end
+  for key in i:GetAttributes()do if key:sub(1,4)=='P2R_'then i:SetAttribute(key,nil)end end end
  clean(root);for _,i in root:GetDescendants()do clean(i)end
  return root
 end

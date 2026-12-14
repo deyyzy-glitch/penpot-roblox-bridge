@@ -1,32 +1,111 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penpot Bridge — Connection & image uploads</title><style>
-*{box-sizing:border-box}body{background:#0d151d;color:#f1f6ff;font:15px/1.6 system-ui;max-width:650px;margin:40px auto;padding:24px}h1{font-size:29px;line-height:1.2}h2{font-size:20px;margin:0 0 10px}.card{background:#17232f;border:1px solid #2a4155;border-radius:12px;padding:22px;margin:20px 0}p,li{color:#b3c7db}strong{color:#f1f6ff}.ready{color:#62d7b3}.badge{font-size:12px;color:#b3c7db;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px}input,button{width:100%;padding:12px;border-radius:8px;font:14px system-ui;margin-top:12px}input{background:#0f1821;color:white;border:1px solid #2a4155}button{background:#0084ff;color:white;border:0;font-weight:650;cursor:pointer}button:disabled{opacity:.5}a{color:#63b5ff}code{overflow-wrap:anywhere}details{margin-top:18px}summary{cursor:pointer;font-weight:650}small{display:block;color:#b3c7db;margin-top:12px}#status,#transfer-status{white-space:pre-wrap}ol{padding-left:22px}
-</style></head><body>
-<h1>Penpot Bridge is running</h1>
-<p>The helper connects Penpot and Roblox Studio on this computer. <strong>Keep it running for design transfers, even when your design needs no image uploads.</strong></p>
-<section class="card" aria-labelledby="transfer-title"><p class="badge">Required: local helper</p><h2 id="transfer-title">Design transfer</h2>
-<p id="transfer-status" class="ready" role="status">Checking the local connection…</p>
-<p><strong>No Roblox upload key is required to connect, install the Penpot plugin, or send and receive a design.</strong> You can continue with the steps below and leave image setup closed.</p>
-<ol><li>With this helper running, install <code>http://127.0.0.1:43129/manifest.json</code> in Penpot’s Plugin Manager and open <strong>Penpot to Roblox</strong>.</li><li>In Penpot: <strong>Prepare selection → Send to Studio</strong>.</li><li>In Studio: <strong>Receive from Penpot → Review import → Import design</strong>.</li></ol>
-<p>If Studio asks to contact <strong>127.0.0.1</strong>, allow it: that address means your own PC. Start the helper again after a PC restart. Your finished game does not need it.</p></section>
-<section class="card" aria-labelledby="upload-title"><p class="badge">Optional: Roblox authorization</p><h2 id="upload-title">New image uploads</h2>
-<p id="status" role="status">Checking upload setup…</p>
-<p>An Assets Read/Write key is only needed when the helper must upload new image assets to Roblox. A design can transfer without it, but importing will need upload setup if it requires new images.</p>
-<p>Some vectors, unsupported fonts, gradients, and effects are converted into images. Existing uploaded assets may be reused. A design made entirely of native UI needs no image-upload key.</p>
-<details id="upload-setup"><summary>Set up image uploads (optional)</summary><div id="key-form"><label for="key">Roblox Open Cloud key — image uploads only</label><input id="key" type="password" autocomplete="off" placeholder="Assets Read/Write key"><button id="save">Enable image uploads</button></div>
-<small>The helper keeps a key entered here in memory and sends it only to Roblox for validation and uploads. Restarting the helper clears it. This does not stop key-free design transfers.</small>
-<p><a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noreferrer">Create a key in Roblox Creator Dashboard ↗</a></p></details></section>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penpot Bridge — Connection & image uploads</title>
+<style>
+*{box-sizing:border-box}
+body{color-scheme:dark;background:#151517;color:#ededf0;font:14px/1.5 system-ui,"Segoe UI",sans-serif;max-width:640px;margin:auto;padding:clamp(20px,6vh,64px) 16px}
+[hidden]{display:none!important}
+header,.row,.address{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{justify-content:flex-start;font-weight:600;margin-bottom:26px}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:-.7px}
+h2{font-size:16px;letter-spacing:-.25px}
+p,small,li,span{color:#aaaab4}
+strong,summary{color:#ededf0;font-weight:600}
+section{margin-top:16px;background:#1e1e22;border-radius:12px;padding:20px}
+span,small,.status{font-size:13px}
+.status{margin-top:5px;white-space:pre-wrap}
+.ready{color:#83bd94}
+ol{padding:0;list-style:none;counter-reset:steps;margin:18px 0 0}
+li{counter-increment:steps;position:relative;padding-left:34px}
+li:before{content:counter(steps);position:absolute;left:0;top:0;background:#303035;color:#ededf0;text-align:center;width:22px;border-radius:50%;font-size:13px;line-height:22px}
+li+li{margin-top:16px}
+.address{background:#151517;border-radius:7px;padding:5px 5px 5px 12px;margin-top:8px}
+code{overflow-wrap:anywhere;user-select:all;color:#ededf0;font-size:13px}
+button,input{font:inherit;border:0;border-radius:6px;padding:9px 14px}
+button{background:#e2e2e8;color:#19191c;font-weight:600;cursor:pointer}
+button:hover{background:#fff}
+button:disabled{opacity:.5}
+#copy{font-size:13px;padding:6px 12px}
+input{width:100%;margin:8px 0;background:#151517;border:1px solid #44444b;color:#ededf0}
+details{border-top:1px solid #323238;padding-top:14px;margin-top:16px}
+summary{cursor:pointer}
+small,label,details p{display:block;margin-top:12px}
+a{color:#ededf0;text-underline-offset:3px}
+.notes{border:0;padding:4px 2px}
+.notes summary{color:#aaaab4}
+@media(max-width:440px){section{padding:16px}.address{flex-wrap:wrap}.row{flex-wrap:wrap;gap:4px}}
+</style>
+</head>
+<body>
+<header><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>Penpot Bridge</header>
+<h1>Connection setup</h1>
+<p>Keep the local helper running while you transfer designs.</p>
+<section aria-labelledby="transfer-title">
+<div class="row"><h2 id="transfer-title">Design transfer</h2><span>Local helper</span></div>
+<p id="transfer-status" class="status" role="status">Checking the local connection…</p>
+<ol>
+<li><strong>Install the Penpot plugin</strong><br>Paste this URL into Penpot’s Plugin Manager.
+<div class="address"><code id="manifest">http://127.0.0.1:43129/manifest.json</code><button id="copy" aria-live="polite">Copy URL</button></div></li>
+<li><strong>Send from Penpot</strong><br>Open Penpot to Roblox, then choose Prepare selection → Send to Studio.</li>
+<li><strong>Import in Roblox Studio</strong><br>Receive from Penpot → Review import → Import design.
+<small>If Studio asks, allow access to 127.0.0.1. That’s your own computer.</small></li>
+</ol>
+</section>
+<section aria-labelledby="upload-title">
+<div class="row"><h2 id="upload-title">Image uploads</h2><span>Optional</span></div>
+<p id="status" class="status" role="status">Checking upload setup…</p>
+<details id="upload-setup"><summary id="upload-label">Set up image uploads</summary>
+<p>Only new Roblox images need an Assets Read/Write key. Native layers and previously uploaded images can be imported without one.</p>
+<div id="key-form">
+<p><a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noreferrer">Create a key in Roblox Creator Dashboard ↗</a></p>
+<label for="key">Roblox Open Cloud key</label>
+<input id="key" type="password" autocomplete="off" placeholder="Assets Read/Write key">
+<label id="remember-row" hidden><input style="width:auto" type="checkbox" id="remember"> Remember on this PC</label>
+<button id="save">Enable image uploads</button>
+</div>
+<button id="forget" hidden>Forget upload key</button>
+<small>The helper sends your key only to Roblox. Remembered keys are encrypted for your Windows account. Otherwise the key clears on restart.</small>
+</details>
+</section>
 <details class="notes"><summary>Troubleshooting</summary>
 <p><strong>Penpot cannot install the plugin?</strong> Start the helper before clicking Install. Open <a href="http://127.0.0.1:43129/setup" target="_blank" rel="noreferrer">helper status</a> first, then install from <code>http://127.0.0.1:43129/manifest.json</code>. If the status page cannot open, the helper is not reachable.</p>
 <p><strong>After restarting your PC:</strong> run Start-Penpot-Bridge.cmd again. Extract the entire Windows ZIP and keep the helper window open while importing.</p>
 <p><strong>Nothing received in Studio?</strong> Prepare selection, then Send to Studio in Penpot. Next, Receive from Penpot in Studio. Preparing alone does not send the design.</p>
 <p><strong>Studio offline but helper status works?</strong> Check the connection in Studio. If you denied 127.0.0.1, review this plugin’s HTTP permission in Manage Plugins.</p>
-<p><strong>Images need setup?</strong> Configure your own Assets Read/Write key on the setup page. Restarting the helper clears the key. A key is not needed just to install the plugin.</p>
+<p><strong>Images need setup?</strong> Configure your own Assets Read/Write key on the setup page. Use Forget upload key to remove a saved key. A key is not needed just to install the plugin.</p>
 <p><strong>Old interface or incompatible version?</strong> Update both the Studio plugin and helper. Close the old helper, run the new extracted copy, then reopen the Penpot companion.</p>
 <p><a href="https://github.com/deyyzy-glitch/penpot-roblox-bridge#troubleshooting" target="_blank" rel="noreferrer">Full troubleshooting guide ↗</a></p>
 </details>
+<section><a href="/tools">Inspect a .penpot file or compare two PNGs ↗</a></section>
 <script>
 const statusEl=document.getElementById('status'),keyForm=document.getElementById('key-form'),transferStatus=document.getElementById('transfer-status');
-const showUploads=ready=>{keyForm.hidden=ready;statusEl.textContent=ready?'Image uploads enabled. New images can be uploaded during import.':'Not configured — design transfer still works. Leave this section closed unless your import needs new image uploads.'};
-(async()=>{try{const session=await(await fetch('/session')).json();transferStatus.textContent='Ready — no key required. Continue in Penpot and Studio.';try{const r=await fetch('/upload-status',{headers:{Authorization:'Bearer '+session.token}});if(!r.ok)throw Error('Status unavailable');showUploads((await r.json()).configured)}catch{statusEl.textContent='Upload status unavailable. Design transfer is connected; reload this page to check upload setup.'}}catch{transferStatus.textContent='Cannot reach the helper. Run Start-Penpot-Bridge.cmd, then reload this page.';statusEl.textContent='Start the helper before checking upload setup.'}})();
-document.getElementById('save').onclick=async()=>{const b=document.getElementById('save'),k=document.getElementById('key');b.disabled=true;try{const session=await(await fetch('/session')).json();const r=await fetch('/configure',{method:'POST',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({key:k.value})});const v=await r.json();if(!r.ok)throw Error(v.error);k.value='';showUploads(true)}catch(e){statusEl.textContent='Image setup failed: '+e.message+' Design transfers do not require this key.'}finally{b.disabled=false}};
+const copy=document.getElementById('copy');
+copy.onclick=async()=>{
+ const url=document.getElementById('manifest');
+ try{await navigator.clipboard.writeText(url.textContent);copy.textContent='Copied'}
+ catch{window.getSelection().selectAllChildren(url);copy.textContent='URL selected'}
+ setTimeout(()=>copy.textContent='Copy URL',2200);
+};
+const showUploads=({configured:ready,canRemember,remembered})=>{
+ document.getElementById('remember-row').hidden=!canRemember;
+ document.getElementById('forget').hidden=!ready&&!remembered;
+ keyForm.hidden=ready;
+ document.getElementById('upload-label').textContent=ready?'Manage image uploads':'Set up image uploads';
+ statusEl.className=ready?'status ready':'status';
+ statusEl.textContent=ready?(remembered?'Enabled — remembered on this PC.':'Enabled for this session.'):remembered?'Saved key unavailable. Check your connection or replace the key.':'Not configured — design transfer still works.';
+};
+(async()=>{try{const response=await fetch('/session');if(!response.ok)throw Error();const session=await response.json();if(!session.token)throw Error();transferStatus.className='status ready';transferStatus.textContent='Ready — no key required.';try{const r=await fetch('/upload-status',{headers:{Authorization:'Bearer '+session.token}});if(!r.ok)throw Error('Status unavailable');showUploads(await r.json())}catch{statusEl.textContent='Upload status unavailable. Design transfer is connected; reload this page to check upload setup.'}}catch{transferStatus.textContent='Cannot reach the helper. Run Start-Penpot-Bridge.cmd, then reload this page.';statusEl.textContent='Start the helper before checking upload setup.'}})();
+document.getElementById('save').onclick=async()=>{const b=document.getElementById('save'),k=document.getElementById('key');b.disabled=true;try{const session=await(await fetch('/session')).json();const r=await fetch('/configure',{method:'POST',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({key:k.value.trim(),remember:document.getElementById('remember').checked})});const v=await r.json();if(!r.ok)throw Error(v.error);k.value='';showUploads(v)}catch(e){statusEl.textContent='Image setup failed: '+e.message+' Design transfers do not require this key.'}finally{b.disabled=false}};
+document.getElementById('forget').onclick=async()=>{
+ try{
+  const {token}=await (await fetch('/session')).json();
+  const r=await fetch('/forget-key',{method:'POST',headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)throw Error();
+  showUploads(await r.json());
+ }catch{statusEl.textContent='Could not remove the key. Check the helper and try again.'}
+};
 </script></body></html>

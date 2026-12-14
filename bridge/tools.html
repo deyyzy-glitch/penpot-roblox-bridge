@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penpot Bridge — Design tools</title>
+<style>
+*{box-sizing:border-box}
+[hidden],:is(#status,#result):empty{display:none!important}
+body{color-scheme:dark;background:#151517;color:#ededf0;font:14px/1.5 system-ui,"Segoe UI",sans-serif;max-width:640px;margin:auto;padding:clamp(20px,6vh,64px) 16px}
+header,.brand,.back,.row,.pick,.choose,.actions,.check{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin-bottom:26px;flex-wrap:wrap}
+.brand,strong,button,.choose{font-weight:600}
+.back{color:#babac4;font-size:13px;text-decoration:none;gap:6px}
+.back:hover{color:white;text-decoration:underline;text-underline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:-.7px}
+h2{font-size:16px;letter-spacing:-.25px}
+p,small,summary,.file-name,output{color:#aaaab4}
+small,summary,.file-name,output,#status,#result{font-size:13px}
+section{margin-top:16px;background:#1e1e22;border-radius:12px;padding:20px}
+section>p{margin-top:5px}
+.pick{position:relative;background:#151517;padding:6px;border-radius:8px;cursor:pointer;min-width:0}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.pick:focus-within,:focus-visible{outline:2px solid #ededf0;outline-offset:3px}
+.pick:has(:disabled),button:disabled{opacity:.55}
+.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}
+button,input,select{font:inherit;color:inherit;min-width:0;accent-color:#e2e2e8}
+button,.choose{background:#e2e2e8;color:#19191c;border:none;border-radius:6px;padding:8px 13px;cursor:pointer;white-space:nowrap;gap:7px}
+button:hover,.pick:hover .choose{background:white}
+.secondary,.pair .choose{color:#ededf0;background:#303035}
+.secondary:hover,.pair .pick:hover .choose{background:#3c3c43}
+.pair .choose{font-size:13px;padding:7px 10px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair>div,.actions,#actions>*{min-width:0}button,.choose{font-weight:600}
+.pair strong{display:block;font-size:13px;margin-bottom:6px}
+section>.pick,.pair,#boards,#actions,.controls,details,#result,canvas{margin-top:16px}
+select,input[type=number]{background:#151517;border:1px solid #39393f;padding:8px;border-radius:6px;width:100%}
+input[type=range]{width:100%;margin:0}
+input[type=checkbox]{margin:0;width:16px;height:16px}
+.check{font-size:13px;gap:7px}
+.actions{flex-wrap:wrap}
+#actions{display:grid;gap:12px}
+#actions:has(#flow:not(:checked)) #start{display:none}
+#status,#result{margin-top:12px;overflow-wrap:anywhere}
+details,.controls{border-top:1px solid #323238;padding-top:14px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:230px;overflow:auto;background:#151517;padding:12px;border-radius:6px}
+.controls{display:grid;grid-template-columns:1.35fr 1.15fr .7fr .7fr;gap:12px;font-size:13px}
+.controls label{display:grid;grid-template-rows:auto 38px;gap:5px;min-width:0}
+.controls label:has(:disabled){opacity:.5}
+canvas{display:block;max-width:100%;height:auto;margin-inline:auto}
+@media(max-width:560px){section{padding:16px}.pair{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls label:first-child{grid-column:1/-1}.controls label:nth-child(2){grid-column:1/-1}.row{flex-wrap:wrap;gap:4px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v5"/></svg>Penpot Bridge</div>
+ <a class="back" href="/setup"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2m5-5L2 8l5 5"/></svg>Connection setup</a>
+</header>
+<main>
+<h1>Design tools</h1>
+<p>Import a saved board or compare your design with Studio.</p>
+<section aria-labelledby="import-title">
+ <div class="row"><h2 id="import-title">Import a saved design</h2><small>.penpot</small></div>
+ <p>Choose a Penpot file, then select a board to send to Studio or download as a bundle.</p>
+ <label class="pick">
+  <span class="choose"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>Choose file</span>
+  <span class="file-name">No file selected</span><input type="file" id="archive" accept=".penpot" aria-label="Choose a Penpot file">
+ </label>
+ <select hidden id="boards" aria-label="Board"></select>
+ <div id="actions" hidden>
+  <label class="check"><input type="checkbox" id="flow"> Use click navigation</label>
+  <select id="start" aria-label="Starting board"></select>
+  <div class="actions"><button id="send">Send to Studio</button><button id="save" class="secondary">Download bundle</button></div>
+ </div>
+ <p id="status" role="status"></p>
+ <details hidden id="details"><summary>Board details</summary><pre id="info"></pre></details>
+</section>
+<section aria-labelledby="compare-title">
+ <div class="row"><h2 id="compare-title">Compare PNGs</h2><small>Local only</small></div>
+ <p>Use the same crop, scale and theme for both screenshots.</p>
+ <div class="pair">
+  <div><strong>Reference</strong><label class="pick"><span class="choose">Choose PNG</span><span class="file-name">No file selected</span><input type="file" id="ref" accept="image/png" aria-label="Choose reference PNG"></label></div>
+  <div><strong>Studio</strong><label class="pick"><span class="choose">Choose PNG</span><span class="file-name">No file selected</span><input type="file" id="studio" accept="image/png" aria-label="Choose Studio PNG"></label></div>
+ </div>
+ <div class="controls" hidden id="controls">
+  <label>View<select id="mode"><option>Overlay</option><option>Blink</option><option>Changed regions</option></select></label>
+  <label><span class="row">Opacity <output for="opacity" id="percent">50%</output></span><input type="range" id="opacity" min="0" max="100" value="50"></label>
+  <label>Offset X<input type="number" id="dx" value="0" aria-label="Studio offset X"></label>
+  <label>Offset Y<input type="number" id="dy" value="0" aria-label="Studio offset Y"></label>
+ </div>
+ <p id="result" role="status"></p>
+ <canvas id="canvas" hidden aria-label="Screenshot comparison"></canvas>
+</section>
+</main>
+<script src="/exporter.js"></script><script type="module" src="/tools.js"></script>
+</body>
+</html>

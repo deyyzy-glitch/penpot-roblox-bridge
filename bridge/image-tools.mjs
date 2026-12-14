@@ -31,10 +31,35 @@ export function silhouetteGlow(image,radius){
  const sx=iw/b.width,sy=ih/b.height;
  return {width:w,height:h,pixels,bounds:{x:b.x-pad/sx,y:b.y-pad/sy,width:w/sx,height:h/sy}};
 }
+// Preserve every nonzero alpha, including faint antialiasing. Keep one
+// transparent texel where available. Never shrink or interpolate pixels.
+export function trimTransparent(image){
+ const {width:w,height:h,pixels,bounds:b}=image;
+ let l=w,t=h,r=0,d=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(!pixels[4*(y*w+x)+3])continue;
+  l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x+1);d=Math.max(d,y+1);
+ }
+ if(l===w)return {image};
+ l=Math.max(0,l-1);t=Math.max(0,t-1);r=Math.min(w,r+1);d=Math.min(h,d+1);
+ const width=r-l,height=d-t;
+ if(width===w&&height===h)return {image};
+ const out=Buffer.alloc(width*height*4);
+ for(let y=0;y<height;y++){
+  const start=4*((t+y)*w+l);
+  out.set(pixels.subarray(start,start+4*width),4*y*width);
+ }
+ const bounds={x:b.x+b.width*l/w,y:b.y+b.height*t/h,width:b.width*width/w,height:b.height*height/h};
+ return {image:{width,height,pixels:out,bounds},trim:[l,t,width,height,w,h]};
+}
 export function processImage(image,options={}){
  const result={...image,pixels:Buffer.from(image.pixels)};let tintColor=null;
  if(options.tint===true){tintColor=monochromeColor(result);if(tintColor)for(let i=0;i<result.pixels.length;i+=4)result.pixels[i]=result.pixels[i+1]=result.pixels[i+2]=255;}
  if(options.dilate===true&&!tintColor)dilateRGB(result);
  const glow=options.glow?silhouetteGlow(image,options.glow.radius):null;
+ if(options.trim===true){
+  if(options.dilate||glow)throw Error('Use trim without glow or edge dilation.');
+  return {...trimTransparent(result),tintColor,glow};
+ }
  return {image:result,tintColor,glow};
 }

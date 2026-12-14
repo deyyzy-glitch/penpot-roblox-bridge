@@ -1,0 +1,510 @@
+{
+  "format": "penpot-roblox",
+  "version": 5,
+  "source": {
+    "fileId": "real-regression",
+    "pageId": "captured-demo",
+    "rootId": "help-0"
+  },
+  "design": {
+    "id": "help-0",
+    "name": "Setup help",
+    "type": "board",
+    "x": 0,
+    "y": 0,
+    "width": 329,
+    "height": 151.55999999999995,
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "clip": false,
+    "radius": 0,
+    "radii": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shadows": [],
+    "nativeVisual": false,
+    "fills": [],
+    "strokes": [],
+    "constraints": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
+    "rasterSurface": false,
+    "rasterSubtree": false,
+    "visualSuppressed": false,
+    "rasterOpacityBaked": false,
+    "button": false,
+    "nativeGroup": false,
+    "children": [
+      {
+        "id": "help-1",
+        "name": "Setup help",
+        "type": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 329,
+        "height": 151.55999999999995,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 8,
+        "radii": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#1e1e22",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "help-2",
+        "name": "Disclosure arrow",
+        "type": "group",
+        "x": 12,
+        "y": 14.695000000000391,
+        "width": 12,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "assetKey": "fixture:help-2",
+        "rasterSurface": true,
+        "rasterSubtree": true,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": true,
+        "importMode": "image",
+        "button": false,
+        "nativeGroup": false,
+        "children": [
+          {
+            "id": "help-3",
+            "name": "base-background",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 12,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": false,
+            "clip": false,
+            "radius": 0,
+            "radii": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": true,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": []
+          },
+          {
+            "id": "help-4",
+            "name": "svg-polygon",
+            "type": "path",
+            "x": 2,
+            "y": 3,
+            "width": 8,
+            "height": 7,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": false,
+            "radius": 0,
+            "radii": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#ededf0",
+                "fillOpacity": null,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": true,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": []
+          }
+        ],
+        "rasterBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 12,
+          "height": 12
+        }
+      },
+      {
+        "id": "help-5",
+        "name": "Setup help",
+        "type": "text",
+        "x": 28,
+        "y": 13.999999999999318,
+        "width": 61,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#ededf0",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Setup help",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 60.796875,
+          "measuredHeight": 15
+        }
+      },
+      {
+        "id": "help-6",
+        "name": "Setup instructions",
+        "type": "text",
+        "x": 12,
+        "y": 41.389999999998736,
+        "width": 305,
+        "height": 53,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Run Start-Penpot-Bridge.cmd. Allow 127.0.0.1 if Studio asks—it means your computer. Prepare and send in Penpot, then receive here.",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1.6,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 282.984375,
+          "measuredHeight": 49.1875
+        }
+      },
+      {
+        "id": "help-7",
+        "name": "Surface",
+        "type": "rectangle",
+        "x": 12,
+        "y": 100.17000000000007,
+        "width": 305,
+        "height": 39.38999999999987,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 7,
+        "radii": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [],
+        "strokes": [
+          {
+            "strokeColor": "#2b2b30",
+            "strokeOpacity": 1,
+            "strokeStyle": "solid",
+            "strokeWidth": 1,
+            "strokeWidthType": "simple",
+            "strokeWidthTop": 1,
+            "strokeWidthRight": 1,
+            "strokeWidthBottom": 1,
+            "strokeWidthLeft": 1,
+            "strokeAlignment": "inner",
+            "strokeCapStart": null,
+            "strokeCapEnd": null,
+            "strokeColorGradient": null
+          }
+        ],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "help-8",
+        "name": "Download helper",
+        "type": "text",
+        "x": 25,
+        "y": 113.17000000000121,
+        "width": 97,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#ededf0",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Download helper",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 96.09375,
+          "measuredHeight": 15
+        }
+      },
+      {
+        "id": "help-9",
+        "name": "↗",
+        "type": "text",
+        "x": 295.2000000000007,
+        "y": 113.17000000000121,
+        "width": 9,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#ededf0",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "↗",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 8.796875,
+          "measuredHeight": 15
+        }
+      }
+    ]
+  },
+  "warnings": [],
+  "assets": [
+    {
+      "key": "fixture:help-2",
+      "shapeId": "help-2",
+      "name": "Disclosure arrow",
+      "reason": "composited subtree",
+      "format": "png",
+      "scale": 2,
+      "skipChildren": false,
+      "fallback": false
+    }
+  ],
+  "assetMap": {
+    "fixture:help-2": "rbxassetid://0"
+  },
+  "fontMap": {},
+  "options": {
+    "textMode": "live",
+    "behaviors": false,
+    "nativeGroups": true,
+    "smoothing": 0,
+    "runtimeThemes": false,
+    "autoTint": true
+  }
+}

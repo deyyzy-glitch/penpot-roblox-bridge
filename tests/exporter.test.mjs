@@ -207,3 +207,32 @@ test('group opacity composites visuals and retains descendant geometry and contr
  const d=sandbox.P2R.exportSelection(api(root)).document,n=d.design.children[0];
  assert.equal(n.rasterSubtree,true);assert.equal(d.assets[0].skipChildren,false);assert.equal(n.children[0].visualSuppressed,true);assert.equal(n.children[0].button,true);assert.equal(d.assets.length,1);
 });
+test('Skip inside Image requires SVG isolation at the skipped root only',async()=>{
+ const calls=[],star=shape('star','group',{children:[shape('tip')]}),root=shape('panel','board',{children:[shape('other'),shape('nest','group',{children:[star]})],export:async({type})=>{
+  calls.push(type);return new TextEncoder().encode('<svg viewBox="0 0 100 50"><g id="shape-panel"><g id="shape-star"/><image/></g></svg>');
+ }});
+ const prepare=()=>sandbox.P2R.exportSelection(api(root),[root],{layerRules:{'file:panel':{mode:'image'},'file:star':{mode:'skip'}}});
+ const bundle=prepare(),[a]=await sandbox.P2R.exportAssets(bundle);
+ assert.deepEqual(Array.from(bundle.document.excludedIds),['star','tip']);
+ assert.deepEqual(calls,['svg']);assert.equal(a.strictIsolation,true);assert.deepEqual(Array.from(a.omitShapeIds),['star']);
+ root.children[1].isMask=()=>true;assert.throws(prepare,/masked or blended/);
+ root.children[1].isMask=()=>false;root.blendMode='multiply';assert.throws(prepare,/masked or blended/);
+});
+test('masks composite, while zero and hidden blurs stay native',()=>{
+ const group=shape('g','group',{children:[shape('child')],isMask:()=>true});
+ const prepare=s=>sandbox.P2R.exportSelection(api(s)).document;
+ const d=prepare(group);assert.equal(d.design.rasterSubtree,true);assert.equal(d.assets.length,1);assert.equal(d.design.children[0].visualSuppressed,true);
+ group.isMask=()=>false;assert.equal(prepare(group).assets.length,0);
+ for(const key of ['blur','backgroundBlur'])for(const [effect,count] of [[{value:0},0],[{value:8,hidden:true},0],[{value:8},1]])assert.equal(prepare(shape('r','rectangle',{[key]:effect})).assets.length,count);
+});
+test('native flex uses rounded corners without a third layout item',()=>{
+ const root=shape('row','board',{fills:[{fillColor:'#ffffff'}],borderRadius:8,flex:{dir:'row',columnGap:6},children:[shape('Buy'),shape('Sell')]});
+ const d=sandbox.P2R.exportSelection(api(root),[root],{smoothing:.6}).document;
+ assert.equal(d.design.layout.native,true);assert.equal(d.design.radius,8);assert.equal(d.assets.length,0);assert.match(d.warnings.join(' '),/ordinary rounded/);
+});
+test('resolved spacing is scoped to the captured default palette',()=>{
+ const tokens=[{name:'gap',value:'8px * 2',resolvedValue:16},{name:'ref',value:'{gap}'},{name:'literal',value:'4px',resolvedValue:100},{name:'bad',value:'?',resolvedValue:Infinity}].map(t=>({...t,type:'spacing'}));
+ const d=sandbox.P2RTokens.exportCatalog({sets:[{active:true,id:'s',tokens}],themes:[{id:'alt',activeSets:[{id:'s'}]}]});
+ assert.equal(d.sets[0].tokens[0].value,'8px * 2');assert.equal(d.palettes.Default.ref.value,16);assert.equal(d.palettes.Default.literal.value,4);
+ assert.equal(d.palettes.Default.bad,null);assert.equal(d.palettes.alt.gap,null);assert.equal(d.palettes.alt.ref,null);
+});

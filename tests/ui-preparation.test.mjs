@@ -7,13 +7,14 @@ async function companion(){
  const elements=new Map(),timers=new Map(),sent=[];let nextTimer=0,onMessage;
  const get=id=>{if(!elements.has(id))elements.set(id,{disabled:false,checked:true,value:id==='text-mode'?'auto':'0',textContent:'',querySelectorAll:()=>[]});return elements.get(id)};
  const parent={postMessage:m=>sent.push(m)},origin='https://design.penpot.app';
- const context={URL,AbortController,console,document:{referrer:origin+'/',getElementById:get},parent,
+ const requests=[],downloads=[];
+ const context={URL,Blob,AbortController,console,document:{createElement:()=>({click(){downloads.push(this.download);URL.revokeObjectURL(this.href)}}),referrer:origin+'/',getElementById:get},parent,
   localStorage:{getItem:()=>null,setItem(){}},window:{addEventListener:(type,handler)=>{if(type==='message')onMessage=handler}},
   setTimeout:(fn,delay)=>{timers.set(++nextTimer,{fn,delay});return nextTimer},clearTimeout:id=>timers.delete(id),
-  fetch:async path=>({ok:true,json:async()=>path==='/session'?{token:'test-token'}:{configured:false}})};
+  fetch:async (path,options)=>{requests.push({path,options});return {ok:true,json:async()=>path==='/session'?{token:'test-token'}:{configured:false}}}};
  vm.createContext(context);vm.runInContext(source,context);
  await new Promise(resolve=>setImmediate(resolve));
- return {get,sent,timers,
+ return {get,sent,timers,requests,downloads,
   message:async data=>onMessage({source:parent,origin,data}),
   expire:delay=>{const entry=[...timers].find(([,t])=>t.delay===delay);assert.ok(entry,'expected timer '+delay);timers.delete(entry[0]);entry[1].fn()}};
 }
@@ -36,4 +37,15 @@ test('95-surface export shows the active layer and stops if progress ceases',asy
  assert.equal(c.get('status').textContent,'Exporting 18 of 95: Badge (PNG)');
  c.expire(45000);assert.equal(c.get('export').disabled,false);assert.equal(c.get('send').disabled,true);
  assert.match(c.get('status').textContent,/No response while Exporting 18 of 95: Badge \(PNG\)/);
+});
+test('Download posts the prepared board only to bundle, Send alone updates document',async()=>{
+ const c=await companion();
+ for(const name of ['Inventory','Shop']){
+  c.get('export').onclick();
+  await c.message({type:'document',requestId:c.sent.at(-1).requestId,document:{...design,design:{...design.design,name}}});
+  await c.get(name==='Inventory'?'send':'save').onclick();
+ }
+ const posts=c.requests.filter(r=>r.options?.method==='POST');
+ assert.deepEqual(posts.map(r=>[r.path,JSON.parse(r.options.body).design.name]),[['/document','Inventory'],['/bundle','Shop']]);
+ assert.deepEqual(c.downloads,['penpot-design.json']);
 });

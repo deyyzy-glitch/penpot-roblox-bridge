@@ -1,17 +1,32 @@
 (()=>{
- const appearance=document.getElementById('appearance');let theme='dark';try{if(localStorage.getItem('penpot-bridge-appearance')==='light')theme='light'}catch{}
+ const el=id=>document.getElementById(id),appearance=el('appearance');let theme='dark',activePage='transfer';
+ try{if(localStorage.getItem('penpot-bridge-appearance')==='light')theme='light'}catch{}
  const applyTheme=value=>{document.documentElement.dataset.theme=value;appearance.value=value};applyTheme(theme);
  appearance.onchange=()=>{applyTheme(appearance.value);try{localStorage.setItem('penpot-bridge-appearance',appearance.value)}catch{}};
-
- const pages={transfer:['WORKSPACE / TRANSFER','Prepare for Roblox','Select a design, prepare it, then send it to Studio.'],layers:['WORKSPACE / LAYERS','Layer controls','Choose how each layer becomes Roblox UI.'],images:['WORKSPACE / IMAGES','Image finishing','Adjust prepared surfaces before sending them.'],settings:['PREFERENCES','Preferences','Choose your appearance and export behavior.'],connection:['LOCAL CONNECTION','Connect your tools','The helper links Penpot and Studio on this computer.']};
+ const pages={transfer:['WORKSPACE / TRANSFER','Transfer','Prepare and send your selection.'],layers:['WORKSPACE / LAYERS','Layers','Choose how each layer imports.'],images:['WORKSPACE / IMAGES','Images','Adjust how images import into Studio.'],settings:['PREFERENCES','Preferences','Keep your workspace comfortable.'],connection:['LOCAL CONNECTION','Connection','One helper. Both tools.']};
  const buttons=[...document.querySelectorAll('[data-page]')],views=[...document.querySelectorAll('[data-view]')];
- for(const button of buttons){const key=button.dataset.page;button.title=key==='connection'?'Local helper connection':button.textContent.trim();button.setAttribute('aria-label',key==='transfer'?'Transfer':key[0].toUpperCase()+key.slice(1));button.onclick=()=>{
-  for(const b of buttons){const active=b===button;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ function showPage(key){
+  if(!pages[key])return;activePage=key;
+  for(const button of buttons){const active=button.dataset.page===key;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')}
   for(const view of views)view.hidden=view.dataset.view!==key;
-  const [category,title,description]=pages[key];document.getElementById('page-category').textContent=category;document.getElementById('page-title').textContent=title;document.getElementById('page-description').textContent=description;document.getElementById('notice').hidden=true;document.querySelector('.workspace').scrollTop=0;
- }}
+  const [category,title,description]=pages[key];el('page-category').textContent=category;el('page-title').textContent=title;el('page-description').textContent=description;
+  const notice=el('notice');el(key==='transfer'?'transfer-notice-slot':'page-notice-slot').appendChild(notice);notice.hidden=key!=='transfer';
+  document.querySelector('.workspace-content').scrollTop=0;
+ }
+ el('images-transfer').onclick=()=>showPage('transfer');
+ for(const button of buttons)button.onclick=()=>showPage(button.dataset.page);
  globalThis.P2RShell={
-  status(message){const notice=document.getElementById('notice');notice.hidden=message.startsWith('Select a layer, group, or board, then prepare');notice.dataset.kind=/failed|cannot|unavailable|error|did not respond|no response/i.test(message)?'error':'info';},
-  connection(connected){const state=document.getElementById('helper-state');state.dataset.state=connected?'connected':'offline';state.textContent=connected?'Connected':'Not connected';}
+  page:showPage,
+  status(message){const notice=el('notice');notice.hidden=false;notice.dataset.kind=/failed|cannot|unavailable|error|did not respond|no response/i.test(message)?'error':'info'},
+  connection(state){
+   const value=state===true?'connected':state===false?'offline':'checking',label={connected:'Connected',offline:'Not connected',checking:'Checking…'}[value];
+   for(const id of ['helper-state','helper-detail-state']){const node=el(id);node.dataset.state=value;node.textContent=label}
+  },
+  transfer({ready,busy}){
+   el('images-title').textContent=busy?'Preparing images…':ready?'No images needed':'No images yet';
+   el('images-hint').textContent=busy?'Images will appear here when preparation finishes.':ready?'This selection has no images to edit. You can send it to Studio.':'Prepare your selection to see which layers will import as images.';
+   const actions=document.querySelector('.transfer-actions');actions.dataset.ready=String(ready);el('send').hidden=!ready;
+   el('export').innerHTML=busy?'Preparing…':ready?'Prepare again':'Prepare selection <span aria-hidden="true">→</span>';
+  }
  };
 })();

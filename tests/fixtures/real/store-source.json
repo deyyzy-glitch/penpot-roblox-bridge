@@ -1,0 +1,1313 @@
+[
+  {
+    "id": "shop-0",
+    "name": "Store flow",
+    "type": "frame",
+    "selrect": {
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 312,
+      "x1": 0,
+      "y1": 0,
+      "x2": 800,
+      "y2": 312
+    },
+    "shapes": [
+      "shop-1",
+      "shop-11"
+    ],
+    "rotation": 0,
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#101114",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-1",
+    "name": "Shop",
+    "type": "frame",
+    "selrect": {
+      "x": 16,
+      "y": 16,
+      "width": 376,
+      "height": 280,
+      "x1": 16,
+      "y1": 16,
+      "x2": 392,
+      "y2": 296
+    },
+    "shapes": [
+      "shop-2",
+      "shop-3",
+      "shop-6",
+      "shop-9"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#1c1d22",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-2",
+    "name": "Heading",
+    "type": "text",
+    "selrect": {
+      "x": 40,
+      "y": 36,
+      "width": 98,
+      "height": 28,
+      "x1": 40,
+      "y1": 36,
+      "x2": 138,
+      "y2": 64
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "23",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Workshop"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "23",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 40,
+        "y": 64,
+        "width": 97.265625,
+        "height": 30,
+        "x1": 0,
+        "y1": -2,
+        "x2": 97.265625,
+        "y2": 28,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "23px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Workshop"
+      }
+    ]
+  },
+  {
+    "id": "shop-3",
+    "name": "Upgrade card",
+    "type": "frame",
+    "selrect": {
+      "x": 40,
+      "y": 78,
+      "width": 328,
+      "height": 62,
+      "x1": 40,
+      "y1": 78,
+      "x2": 368,
+      "y2": 140
+    },
+    "shapes": [
+      "shop-4",
+      "shop-5"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#30313a",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-4",
+    "name": "Title",
+    "type": "text",
+    "selrect": {
+      "x": 56,
+      "y": 96,
+      "width": 50,
+      "height": 21,
+      "x1": 56,
+      "y1": 96,
+      "x2": 106,
+      "y2": 117
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "17",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Molder"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "17",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 56,
+        "y": 117,
+        "width": 49.65625,
+        "height": 22,
+        "x1": 0,
+        "y1": -1,
+        "x2": 49.65625,
+        "y2": 21,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "17px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Molder"
+      }
+    ]
+  },
+  {
+    "id": "shop-5",
+    "name": "Price",
+    "type": "text",
+    "selrect": {
+      "x": 276,
+      "y": 96,
+      "width": 32,
+      "height": 20,
+      "x1": 276,
+      "y1": 96,
+      "x2": 308,
+      "y2": 116
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "16",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#9de0b5",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "$240"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "16",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#9de0b5",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 276,
+        "y": 115,
+        "width": 31.78125,
+        "height": 20,
+        "x1": 0,
+        "y1": -1,
+        "x2": 31.78125,
+        "y2": 19,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#9de0b5",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "$240"
+      }
+    ]
+  },
+  {
+    "id": "shop-6",
+    "name": "Upgrade card",
+    "type": "frame",
+    "selrect": {
+      "x": 40,
+      "y": 152,
+      "width": 328,
+      "height": 62,
+      "x1": 40,
+      "y1": 152,
+      "x2": 368,
+      "y2": 214
+    },
+    "shapes": [
+      "shop-7",
+      "shop-8"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#30313a",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-7",
+    "name": "Title",
+    "type": "text",
+    "selrect": {
+      "x": 56.00000000000001,
+      "y": 170,
+      "width": 68,
+      "height": 21,
+      "x1": 56.00000000000001,
+      "y1": 170,
+      "x2": 124,
+      "y2": 191
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "17",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Conveyor"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "17",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 56.00000000000001,
+        "y": 191,
+        "width": 67.578125,
+        "height": 22,
+        "x1": 0,
+        "y1": -1,
+        "x2": 67.578125,
+        "y2": 21,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "17px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Conveyor"
+      }
+    ]
+  },
+  {
+    "id": "shop-8",
+    "name": "Price",
+    "type": "text",
+    "selrect": {
+      "x": 276,
+      "y": 170,
+      "width": 52,
+      "height": 20,
+      "x1": 276,
+      "y1": 170,
+      "x2": 328,
+      "y2": 190
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "16",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#9de0b5",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "$12,441"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "16",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#9de0b5",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 276,
+        "y": 189,
+        "width": 51.65625,
+        "height": 20,
+        "x1": 0,
+        "y1": -1,
+        "x2": 51.65625,
+        "y2": 19,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#9de0b5",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "$12,441"
+      }
+    ]
+  },
+  {
+    "id": "shop-9",
+    "name": "Open details",
+    "type": "frame",
+    "selrect": {
+      "x": 40,
+      "y": 226,
+      "width": 328,
+      "height": 46,
+      "x1": 40,
+      "y1": 226,
+      "x2": 368,
+      "y2": 272
+    },
+    "shapes": [
+      "shop-10"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#6054c8",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": [],
+    "interactions": [
+      {
+        "eventType": "click",
+        "actionType": "navigate",
+        "destination": "shop-11",
+        "positionRelativeTo": null,
+        "preserveScroll": false
+      }
+    ]
+  },
+  {
+    "id": "shop-10",
+    "name": "Caption",
+    "type": "text",
+    "selrect": {
+      "x": 148,
+      "y": 239,
+      "width": 80,
+      "height": 20,
+      "x1": 148,
+      "y1": 239,
+      "x2": 228,
+      "y2": 259
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "16",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "View details"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "16",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 148,
+        "y": 258,
+        "width": 79.4375,
+        "height": 20,
+        "x1": 0,
+        "y1": -1,
+        "x2": 79.4375,
+        "y2": 19,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "View details"
+      }
+    ]
+  },
+  {
+    "id": "shop-11",
+    "name": "Details",
+    "type": "frame",
+    "selrect": {
+      "x": 408,
+      "y": 16,
+      "width": 376,
+      "height": 280,
+      "x1": 408,
+      "y1": 16,
+      "x2": 784,
+      "y2": 296
+    },
+    "shapes": [
+      "shop-12",
+      "shop-13",
+      "shop-15",
+      "shop-16"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#1c1d22",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-12",
+    "name": "Heading",
+    "type": "text",
+    "selrect": {
+      "x": 432,
+      "y": 36,
+      "width": 152,
+      "height": 28,
+      "x1": 432,
+      "y1": 36,
+      "x2": 584,
+      "y2": 64
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "23",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Upgrade details"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "23",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 432,
+        "y": 64,
+        "width": 151.25,
+        "height": 30,
+        "x1": 0,
+        "y1": -2,
+        "x2": 151.25,
+        "y2": 28,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "23px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Upgrade details"
+      }
+    ]
+  },
+  {
+    "id": "shop-13",
+    "name": "Back",
+    "type": "frame",
+    "selrect": {
+      "x": 432,
+      "y": 226,
+      "width": 328,
+      "height": 46,
+      "x1": 432,
+      "y1": 226,
+      "x2": 760,
+      "y2": 272
+    },
+    "shapes": [
+      "shop-14"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#6054c8",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": [],
+    "interactions": [
+      {
+        "eventType": "click",
+        "actionType": "prev-screen",
+        "destination": null,
+        "positionRelativeTo": null,
+        "preserveScroll": false
+      }
+    ]
+  },
+  {
+    "id": "shop-14",
+    "name": "Caption",
+    "type": "text",
+    "selrect": {
+      "x": 533,
+      "y": 239,
+      "width": 87,
+      "height": 20,
+      "x1": 533,
+      "y1": 239,
+      "x2": 620,
+      "y2": 259
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "16",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Back to shop"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "16",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 533,
+        "y": 258,
+        "width": 86.125,
+        "height": 20,
+        "x1": 0,
+        "y1": -1,
+        "x2": 86.125,
+        "y2": 19,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Back to shop"
+      }
+    ]
+  },
+  {
+    "id": "shop-15",
+    "name": "Description",
+    "type": "text",
+    "selrect": {
+      "x": 432,
+      "y": 90,
+      "width": 194,
+      "height": 21,
+      "x1": 432,
+      "y1": 90,
+      "x2": 626,
+      "y2": 111
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "17",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#b6bbc7",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Faster production per cycle"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "17",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#b6bbc7",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 432,
+        "y": 111,
+        "width": 193.015625,
+        "height": 22,
+        "x1": 0,
+        "y1": -1,
+        "x2": 193.015625,
+        "y2": 21,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "17px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#b6bbc7",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Faster production per cycle"
+      }
+    ]
+  },
+  {
+    "id": "shop-16",
+    "name": "Button",
+    "type": "frame",
+    "selrect": {
+      "x": 432,
+      "y": 143,
+      "width": 112,
+      "height": 44,
+      "x1": 432,
+      "y1": 143,
+      "x2": 544,
+      "y2": 187
+    },
+    "shapes": [
+      "shop-17"
+    ],
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "r1": 12,
+    "r2": 12,
+    "r3": 12,
+    "r4": 12,
+    "fills": [
+      {
+        "fillColor": "#6054c8",
+        "fillOpacity": 1
+      }
+    ],
+    "strokes": []
+  },
+  {
+    "id": "shop-17",
+    "name": "Caption",
+    "type": "text",
+    "selrect": {
+      "x": 472,
+      "y": 155,
+      "width": 24,
+      "height": 18,
+      "x1": 472,
+      "y1": 155,
+      "x2": 496,
+      "y2": 173
+    },
+    "rotation": 0,
+    "constraintsH": "left",
+    "constraintsV": "top",
+    "content": {
+      "type": "root",
+      "children": [
+        {
+          "type": "paragraph-set",
+          "children": [
+            {
+              "lineHeight": "1.2",
+              "fontStyle": "normal",
+              "children": [
+                {
+                  "lineHeight": "1.2",
+                  "fontStyle": "normal",
+                  "typographyRefId": null,
+                  "textTransform": "none",
+                  "textAlign": "left",
+                  "fontId": "sourcesanspro",
+                  "fontSize": "15",
+                  "fontWeight": "400",
+                  "typographyRefFile": null,
+                  "textDirection": "ltr",
+                  "fontVariantId": "regular",
+                  "textDecoration": "none",
+                  "letterSpacing": "0",
+                  "fills": [
+                    {
+                      "fillColor": "#fafafc",
+                      "fillOpacity": 1
+                    }
+                  ],
+                  "fontFamily": "sourcesanspro",
+                  "text": "Buy"
+                }
+              ],
+              "typographyRefId": null,
+              "textTransform": "none",
+              "textAlign": "left",
+              "fontId": "sourcesanspro",
+              "fontSize": "15",
+              "fontWeight": "400",
+              "typographyRefFile": null,
+              "textDirection": "ltr",
+              "type": "paragraph",
+              "fontVariantId": "regular",
+              "textDecoration": "none",
+              "letterSpacing": "0",
+              "fills": [
+                {
+                  "fillColor": "#fafafc",
+                  "fillOpacity": 1
+                }
+              ],
+              "fontFamily": "sourcesanspro"
+            }
+          ]
+        }
+      ]
+    },
+    "positionData": [
+      {
+        "x": 472,
+        "y": 173,
+        "width": 23.984375,
+        "height": 19,
+        "x1": 0,
+        "y1": -1,
+        "x2": 23.984375,
+        "y2": 18,
+        "fontStyle": "normal",
+        "textTransform": "none",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "textDecoration": "none",
+        "letterSpacing": "normal",
+        "fills": [
+          {
+            "fillColor": "#fafafc",
+            "fillOpacity": 1
+          }
+        ],
+        "direction": "ltr",
+        "fontFamily": "sourcesanspro",
+        "text": "Buy"
+      }
+    ]
+  }
+]

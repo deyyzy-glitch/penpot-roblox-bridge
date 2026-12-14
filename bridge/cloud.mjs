@@ -36,5 +36,5 @@ export function cloudUploader({storageDir=null,fetchImpl=fetch}={}){
    const info=await response.json();if(!/^operations\/[\w-]+$/.test(info.path||''))throw Error('Unexpected Roblox upload operation response');record.operation=info.path;record.state='pending';await save();return await poll(record);
   })();flights.set(id,run);try{return await run}finally{flights.delete(id)}
  }
- return {configure,status,upload};
+ return {configure,status,upload,clear(){key='';authorizedUserId=null}};
 }

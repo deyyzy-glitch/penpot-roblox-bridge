@@ -1,0 +1,522 @@
+{
+  "format": "penpot-roblox",
+  "version": 5,
+  "source": {
+    "fileId": "real-regression",
+    "pageId": "captured-demo",
+    "rootId": "progress-0"
+  },
+  "design": {
+    "id": "progress-0",
+    "name": "Validating design",
+    "type": "board",
+    "x": 0,
+    "y": 0,
+    "width": 329,
+    "height": 163.13999999999987,
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "clip": false,
+    "radius": 0,
+    "radii": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shadows": [],
+    "nativeVisual": false,
+    "fills": [],
+    "strokes": [],
+    "constraints": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
+    "rasterSurface": false,
+    "rasterSubtree": false,
+    "visualSuppressed": false,
+    "rasterOpacityBaked": false,
+    "button": false,
+    "nativeGroup": false,
+    "children": [
+      {
+        "id": "progress-1",
+        "name": "Validating design",
+        "type": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 329,
+        "height": 163.13999999999987,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 8,
+        "radii": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#1e1e22",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "progress-2",
+        "name": "Validating design",
+        "type": "text",
+        "x": 12,
+        "y": 14,
+        "width": 101,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#ededf0",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Validating design",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 600,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 100.03125,
+          "measuredHeight": 15
+        }
+      },
+      {
+        "id": "progress-3",
+        "name": "25%",
+        "type": "text",
+        "x": 293.5799999999999,
+        "y": 14,
+        "width": 27,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#ededf0",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "25%",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 600,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 26.890625,
+          "measuredHeight": 15
+        }
+      },
+      {
+        "id": "progress-4",
+        "name": "Progress track",
+        "type": "rectangle",
+        "x": 12,
+        "y": 43.3900000000001,
+        "width": 305,
+        "height": 5,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 2,
+        "radii": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#29292e",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "progress-5",
+        "name": "Progress fill",
+        "type": "rectangle",
+        "x": 12,
+        "y": 43.3900000000001,
+        "width": 76.25,
+        "height": 5,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 2,
+        "radii": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#29292e",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "progress-6",
+        "name": "Validate the reviewed design",
+        "type": "text",
+        "x": 29,
+        "y": 61.38999999999942,
+        "width": 150,
+        "height": 11,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Validate the reviewed design",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 149.1875,
+          "measuredHeight": 14
+        }
+      },
+      {
+        "id": "progress-7",
+        "name": "Resolve image assets",
+        "type": "text",
+        "x": 29,
+        "y": 86.07999999999993,
+        "width": 113,
+        "height": 11,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Resolve image assets",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 112.15625,
+          "measuredHeight": 14
+        }
+      },
+      {
+        "id": "progress-8",
+        "name": "Create and update UI",
+        "type": "text",
+        "x": 29,
+        "y": 110.76000000000022,
+        "width": 111,
+        "height": 11,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Create and update UI",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 110.484375,
+          "measuredHeight": 14
+        }
+      },
+      {
+        "id": "progress-9",
+        "name": "Finish the undo operation",
+        "type": "text",
+        "x": 29,
+        "y": 135.45000000000073,
+        "width": 133,
+        "height": 11,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Finish the undo operation",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 132.1875,
+          "measuredHeight": 14
+        }
+      }
+    ]
+  },
+  "warnings": [],
+  "assets": [],
+  "assetMap": {},
+  "fontMap": {},
+  "options": {
+    "textMode": "live",
+    "behaviors": false,
+    "nativeGroups": true,
+    "smoothing": 0,
+    "runtimeThemes": false,
+    "autoTint": true
+  }
+}

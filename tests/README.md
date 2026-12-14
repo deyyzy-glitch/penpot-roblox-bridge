@@ -1,5 +1,41 @@
 # Verification
 
+## Fast regression pass
+
+From the project directory, run `node build.mjs --dev` and `node --test --test-isolation=none tests/*.test.mjs`. The current suite has 366 Node checks. It runs offline using saved inputs, isolated loopback helpers and simulated upload responses. No open Penpot or Studio session, upload key or installed plugin is needed.
+
+| Change | Focused test file | What it exercises |
+| --- | --- | --- |
+| Saved files | archive-regression.test.mjs | Stored and compressed ZIPs, damaged archives, nested boards, navigation and comparison with the live Store flow export |
+| Exporter | design-regression.test.mjs | Real text and geometry, component fields, screen links, shared tokens, 5,000 layers and 64 levels |
+| Transfers | transfer-regression.test.mjs | Session expiry, inbox eviction, report isolation, sheet padding pixels and single-icon edits |
+| Uploads | upload-regression.test.mjs | Retry safety, concurrent requests, owner isolation, rejected uploads and restart recovery |
+
+The expanded coverage adds 145 Node tests across seven files.
+
+| File | New tests | Coverage |
+| --- | ---: | --- |
+| board-revisions.test.mjs | 30 | Export, resend, layer rule removal and inbox identity |
+| resize-combinations.test.mjs | 25 | Nested constraints, flex eligibility, growing columns |
+| image-combinations.test.mjs | 20 | Alpha, trim, tint, slice rails, cached uploads and polling |
+| type-and-components.test.mjs | 30 | 15 typography and 15 template cases |
+| visual-policy.test.mjs | 15 | Gradients, masking, native groups and smoothing |
+| helper-integrity.test.mjs | 15 | Finding validation, tabs, inbox and bundle integrity |
+| board-navigation.test.mjs | 10 | Packaged navigation targets, labels and contrast |
+
+Node checks the export and transfer contract. Studio tests exercise actual object identity, locks, property updates and resizing. The local upload tests simulate cloud responses and do not upload assets.
+
+For the four groups together use `node --test --test-isolation=none tests/*regression.test.mjs`. These checks validate capacity boundaries without imposing a machine-specific time threshold. For UI or importer changes also run the [compiled Studio checks](#compiled-studio-ui). The generated place includes 194 checks, including 130 board checks. It needs Studio only. Live font rendering, cloud moderation and sprite seams after Roblox processing require separate visual checks.
+
+## Importer audit regression checks
+
+Run `node build.mjs --dev` first. The browser test reads the generated Penpot plugin and the Studio fixture embeds the generated Studio package.
+
+- `node --test --test-isolation=none tests/*.test.mjs` covers the exporter, active spacing palette, companion handlers, bridge and package. A passing tree test alone cannot prove a skipped shape disappeared from the image.
+- `node tests/audit-browser.cjs` uses optional Playwright with Chromium. Set `BROWSER_PATH` to an installed Edge or Chromium executable if needed. The test starts an isolated helper on a temporary port, loads the packaged exporter in a simulated Penpot parent, and checks the actual companion. Inventory goes to Send and Shop goes to Download. It samples the skipped star in both outputs, checks Inventory is still waiting, then removes the star wrapper and checks that Prepare blocks both actions. This requires no Roblox key or live Penpot file.
+- `node scripts/create-studio-ui-qa.mjs` includes `studio-audit.luau` in the workflow place described below. It runs the importer against live Studio objects. The fixture resizes a 320 px parent to 400 px, opens a closed template, reimports and checks the script and child references. It resets the local visibility override before comparing equal-count replacement plans, then reopens the panel for flex checks. The layout test starts with an old smooth surface so a leftover third item would be visible in the measurements.
+- **Optional visual check.** If a rendering discrepancy is reported, compare the affected masked group's export with its Penpot canvas appearance. A masked composite with a skipped child should report a conflict. An unmasked composite needs unique SVG wrappers around the skipped roots.
+
 `gradient-fixture.mjs` provides the seven source shapes used by `studio-upgraded-gradients.luau`. Pass its document, Importer and Gradient to the test function outside the MCP undo recording. Fifteen checks cover released geometry, PNG fallback, verifier agreement, identity across source type changes, local property protection, explicit restoration, malformed geometry, hard-edge/complex baked stops and legacy documents. `gradient-geometry.test.mjs` covers normalized-to-pixel conversion, reversed/off-center/outside spans, circular versus elliptical geometry, native stop budgets, source immutability, explicit Image mode and layer-control coexistence. New native fills use document version 6.
 
 For visual checks, create the same shapes in Penpot, export their real PNG, import the current exporter document into a temporary ScreenGui, and compare the running-client capture at matching pixel sizes. Include black/white, pastel, three-stop and varying-alpha fills when checking color correction. The Studio verifier checks properties rather than pixel fidelity; keep those claims separate. Image mode is still appropriate for exact appearance or unrepresentable ellipse geometry.
@@ -42,6 +78,31 @@ When running through a Studio connector that owns an undo recording, schedule th
 Browser verification should render circular/smoothed/unequal/inner-stroked corner images, decode their PNG pixels through the helper, then prepare and send a fixture through the actual companion UI. Confirm the portable bundle contains smooth pixel payloads and slice metadata. This requires no Roblox asset upload.
 
 For runtime verification, import the feature fixture into StarterGui, start Play, click the Open and Close buttons, and scroll Inventory. Expected: panel starts hidden, opens and closes on activation, and the scroll canvas extends beyond its viewport. The runtime controller uses only imported source-owned metadata.
-Studio UI redesign: studio-ui.luau checks the received-design/review/import/completion/verification workflow with a synthetic document and test Assets adapter. studio-ui-layout.luau checks five offscreen host sizes, fixed desktop geometry, scroll access, both themes, text bounds and cloned-label contrast. Pass the UI factory, an isolated plugin handle and Importer; schedule outside a connector undo recording. These tests remove their imported fixture and offscreen hosts. Require native ViewData once in Studio when packaging changes.
+
+### Compiled Studio UI
+
+The current runner uses `studio-boards.luau` to exercise the packaged boards, search, settings, layout, template fields, model previews, import, reimport and verification. The older `studio-ui.luau` and `studio-ui-layout.luau` target the retired interface. Live resize tests use a transparent CanvasGroup because an invisible parent can leave Studio reporting stale child positions. The audit mounts the packaged Inspector against the same board controls as the plugin.
+
+The same runner loads `studio-replay.luau` and the [captured designs](fixtures/real/README.md). Each replay gets a disposable offscreen host. The scripts compare a real compressed shop archive with the live export, exercise replacement approval, source identity, locked properties, skipped layers, retained scripts and read-only verification, then remove the host. A failing case reports the fixture or behavior by name.
+
+Build first because the place generator embeds the existing compiled `PenpotRoblox.rbxmx`.
+
+```sh
+node build.mjs
+node scripts/create-studio-ui-qa.mjs
+```
+
+Open the generated `.qa/StudioUI.rbxlx` in Studio and run the following in its Command Bar. The importer opens an undo recording of its own. Invoking this workflow directly inside an MCP undo recording can fail with “Cannot begin undo recording.”
+
+```luau
+local harness = require(game.ServerStorage.PenpotQA.Harness)
+harness.run()
+```
+
+Read the pass count and any named failures in Output. Compare the rendered result with the original design.
+
+### Companion preview
 
 Companion interface preview: run node tests/companion-preview-server.mjs and open http://127.0.0.1:43136/. It runs the actual companion against an isolated real helper and a synthetic Penpot parent, without an upload key. Check Prepare, Send, portable bundle, Layers selection/search/weights and image switching/apply. Run interface checks at normal and short panel heights for all five pages in both appearances. Stop the server afterward; this does not replace the installed helper or modify a Penpot file.
+
+Compact companion: the preview fixture now checks 320, 420 and 624 pixel widths at short and normal heights in both appearances. It checks all five pages, logo/title alignment, overflow and bottom-action ordering. Connection regressions cover checking/offline/reconnection, keeping a prepared design after recovery, and optional upload-status failures. The helper serves the logo and image-layout stylesheet through its existing explicit static allowlist.

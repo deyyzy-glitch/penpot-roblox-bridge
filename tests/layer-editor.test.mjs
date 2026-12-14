@@ -40,6 +40,10 @@ test('inactive image weights stay disabled after busy work and retain the native
 });
 
 const action=(e,text)=>e.get('layer-list').querySelectorAll().find(n=>n.tag==='button'&&n.textContent===text);
+test('resetting layer choices clears only the selected design file',()=>{
+ const e=editor(JSON.stringify({'file:button':{mode:'image',fontWeight:800},'other:button':{mode:'native',ref:'KeepMe'}}));e.load('file','Title','text');action(e,'Reset').onclick();assert.equal(e.api.options().layerRules['file:button'],undefined);assert.equal(e.api.options().layerRules['other:button'].ref,'KeepMe');assert.equal(weightControl(e).value,'');
+ weightControl(e).value='700';weightControl(e).onchange();e.api.setBusy(true);e.get('layers-reset').onclick();assert.equal(e.api.options().layerRules['file:button'].fontWeight,700);e.api.setBusy(false);e.get('layers-reset').onclick();assert.equal(e.api.options().layerRules['file:button'],undefined);assert.equal(e.api.options().layerRules['other:button'].ref,'KeepMe');
+});
 test('button suggestions are conservative, explainable and do not change import options',()=>{
  const e=editor();for(const name of ['UpgradeButton','Buy_btn','BtnBuy','button Save','Button'])assert.ok(e.suggest({name,type:'rectangle'}),name);
  for(const name of ['Buttons','ButtonLabel','button_icon','Close','Buy','buttonhole','Upgrade [button]','Buy_scroll','Shop_panel','Buy_button'])assert.equal(e.suggest({name,type:'rectangle'}),'',name);

@@ -1,315 +1,617 @@
 return function(plugin,Importer,Assets,presentation)
  local View=require(script.Parent.View)
- local Http=game:GetService('HttpService');local Selection=game:GetService('Selection');local TextService=game:GetService('TextService')
- presentation=presentation or {};local hostMode=presentation.preview and presentation.host~=nil
+ local Http=game:GetService('HttpService');local Selection=game:GetService('Selection')
  local function rgb(r,g,b)return Color3.fromRGB(r,g,b)end
- local palettes={
-  dark={bg=rgb(17,18,19),sidebar=rgb(13,14,15),card=rgb(25,27,29),line=rgb(42,45,47),text=rgb(243,245,244),muted=rgb(160,166,163),dim=rgb(116,124,119),accent=rgb(236,239,237),ink=rgb(22,25,23),green=rgb(142,230,161),greenDark=rgb(24,46,32),amber=rgb(239,190,115),button=rgb(35,38,40),hover=rgb(45,49,51),accentHover=rgb(255,255,255),selected=rgb(35,38,40),disabled=rgb(37,40,42),toggle=rgb(58,63,60),thumb=rgb(190,196,192)},
-  light={bg=rgb(247,248,247),sidebar=rgb(238,241,239),card=rgb(255,255,255),line=rgb(213,220,216),text=rgb(27,34,29),muted=rgb(89,102,94),dim=rgb(111,124,116),accent=rgb(35,47,39),ink=rgb(248,251,249),green=rgb(26,121,62),greenDark=rgb(220,240,226),amber=rgb(143,88,17),button=rgb(232,237,234),hover=rgb(218,226,221),accentHover=rgb(51,67,56),selected=rgb(222,230,225),disabled=rgb(231,235,232),toggle=rgb(196,205,199),thumb=rgb(255,255,255)}
- }
-
- local theme='dark';pcall(function()if plugin:GetSetting('BridgeAppearance')=='light'then theme='light'end end);local C=palettes[theme]
- local toolbar,toggle,widget
- if presentation.preview then local event=Instance.new('BindableEvent');toolbar={Destroy=function()event:Destroy()end};toggle={Click=event.Event}
- else toolbar=plugin:CreateToolbar('Penpot Bridge');toggle=toolbar:CreateButton('Penpot Bridge','Open Penpot Bridge','','Penpot Bridge')end
+ local palettes={dark={bg=rgb(21,21,23),sidebar=rgb(17,17,19),card=rgb(30,30,34),button=rgb(41,41,46),line=rgb(43,43,48),text=rgb(237,237,240),muted=rgb(161,161,171),dim=rgb(120,120,130),accent=rgb(226,226,232),ink=rgb(25,25,28),green=rgb(131,189,148),amber=rgb(215,189,133),disabled=rgb(37,37,42)},light={bg=rgb(246,246,248),sidebar=rgb(237,237,240),card=rgb(234,234,238),button=rgb(250,250,253),line=rgb(213,213,220),text=rgb(37,37,43),muted=rgb(97,97,108),dim=rgb(120,120,130),accent=rgb(48,48,56),ink=rgb(250,250,250),green=rgb(50,103,71),amber=rgb(117,89,29),disabled=rgb(222,222,228)}}
+ presentation=presentation or {};local hostMode=presentation.preview and presentation.host~=nil
+ local theme=plugin:GetSetting('BridgeAppearance')=='light' and 'light' or 'dark'
+ local toolbar,toggle,widget,event
+ local title=presentation.development and 'Penpot Bridge Dev' or 'Penpot Bridge'
+ local dockId=presentation.development and 'PenpotBridge.Dev.Compact' or 'PenpotRobloxImporter.v2'
+ if presentation.preview then event=Instance.new('BindableEvent');toolbar={Destroy=function()event:Destroy()end};toggle={Click=event.Event}
+ else toolbar=plugin:CreateToolbar(title);toggle=toolbar:CreateButton(title,'Open '..title,'',title)end
  if hostMode then widget=presentation.host else
-  widget=plugin:CreateDockWidgetPluginGuiAsync(presentation.preview and'PenpotBridge.SourcePreview.'..tostring(presentation.width or 626)or'PenpotRobloxImporter.v2',DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float,false,false,presentation.width or 626,presentation.height or 860,626,502));widget.Title=presentation.preview and'Penpot Bridge · Preview'or'Penpot Bridge'
+  widget=plugin:CreateDockWidgetPluginGuiAsync(presentation.preview and 'PenpotBridge.CompactPreview' or dockId,DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Float,presentation.development==true,false,presentation.width or 420,presentation.height or 564,320,420))
+  widget.Title=title
  end
- local backdrop=Instance.new('Frame');backdrop.Name='Desktop backdrop';backdrop.Size=UDim2.fromScale(1,1);backdrop.BorderSizePixel=0;backdrop.BackgroundColor3=C.sidebar;backdrop.Parent=widget
- local model=View.create(widget,C);local root,body,pages=model.root,model.body,model.pages
- local function get(scene,name,index)return model:get(scene,name,index)end
- local function style(i,props)model:style(i,props)end
- local function create(class,parent,props)local i=Instance.new(class);for k,v in props or{}do i[k]=v end;i.Parent=parent;return i end
+ local model=View.create(widget,palettes[theme]);local root,body=model.root,model.body
+ local options={fonts={},responsive=false,hideRemoved=false,force=false,allowClassChanges=false,nativeGrids=false,generateRefs=false}
+ local inspect,clearPreview,revision,reportButton
+ -- extra start
+ local Extra=require(script.Parent.Extras)
+ local original,flags=nil,{}
+ options.decorate=function(d,items,add,warnings,gradient,destination)Extra.decorate(original,d,flags,destination,items,add,warnings,gradient)end
+ -- extra end
+ local document,previewPlan,token,lastImported,lastVerification;local target=game.StarterGui;local pendingImages=0;local busy=false;local destroyed=false;local currentTab='Design';local unknownUpload=false
+ local controls={optionButtons={}};local pageErrors={};local statuses={};local nav={};local failedPlan;local helperBadge;local setTheme,showTab,refreshAction,previewClick,applyClick,verifyClick,loadDocument,checkConnection
  local function order(i,n)i.LayoutOrder=n;return i end
- local function round(i,r)create('UICorner',i,{CornerRadius=UDim.new(0,r or 8)})end
- local function border(i,role)local s=create('UIStroke',i,{Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border});style(s,{Color=role or'line'});return s end
- local function paragraph(parent,value,size,role,weight)
-  local prototype=get('Design',size and size>=18 and'Page title'or size and size>=13 and'Option / Hide removed layers'or'Source hint')
-  local nominal=size and size>=18 and 25 or size and size>=13 and 13 or 11
-  local i=model:clone(prototype,parent);i.Name=value;i.LayoutOrder=0;i.ZIndex=2;i.Position=UDim2.new();i.Size=UDim2.new(1,0,0,0);i.AutomaticSize=Enum.AutomaticSize.Y;i.Text=value;i.TextSize=math.round(prototype.TextSize*(size or 12)/nominal);i.TextWrapped=true;i.TextTruncate=Enum.TextTruncate.None;i.TextYAlignment=Enum.TextYAlignment.Top;style(i,{TextColor3=role or'text'});return i
+ local function label(parent,text,size,role)return model:label(parent,text,size,role)end
+ local function button(parent,text,primary,quiet)return model:button(parent,text,primary,quiet)end
+ local function page(name,title,description)
+  local p,a=model:page(name,title,description);local e=order(label(p,'',11,'amber'),-18);e.Name='Error details';e.Visible=false;pageErrors[name]=e
+  local s=order(label(a,'',11,'muted'),90);s.Name='Status';statuses[name]=s;return p,a
  end
- local function label(parent,value,y,h,size,color)local i=paragraph(parent,value,size,'muted');i.AutomaticSize=Enum.AutomaticSize.None;i.Position=UDim2.fromOffset(0,y);i.Size=UDim2.new(1,0,0,h);if color then i.TextColor3=color end;return i end
- local function stack(parent,name,gap,padding)
-  local f=create('Frame',parent,{Name=name,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1})
-  create('UIListLayout',f,{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,gap or 12)})
-  if padding then create('UIPadding',f,{PaddingTop=UDim.new(0,padding),PaddingBottom=UDim.new(0,padding),PaddingLeft=UDim.new(0,padding),PaddingRight=UDim.new(0,padding)})end;return f
+ local importPage,importActions=page('Design','Import','Bring your prepared design into Studio.')
+ local reviewPage,reviewActions=page('Review','Review','Check the changes before importing.')
+ local verifyPage,verifyActions=page('Verify','Verify','Check the imported UI against your design.')
+ local templatesPage,templateActions=page('Templates','Templates','Reuse your existing Studio components.')
+ local setupPage=page('Setup','Settings','The helper links Penpot and Studio.')
+ local progressPage=page('Progress','Importing','Your design is being applied to Studio.')
+ local completePage,completeActions=page('Complete','Import complete','Your design is ready in Studio.')
+ local failurePage,failureActions=page('Failure','Import needs attention','Your source design remains available.')
+ local function show(message,isError)
+  statuses[currentTab].Text=isError and 'Something needs attention. See the details above.' or message
+  if isError then pageErrors[currentTab].Text=message;pageErrors[currentTab].Visible=true;body.CanvasPosition=Vector2.zero end
  end
- local function card(parent,name,padding,gap)
-  local f=model:clone(get('Design','Design source'),parent);f.Name='Card';f.LayoutOrder=0;f.ZIndex=1;f.Position=UDim2.new();f.Size=UDim2.new(1,0,0,0);f.AutomaticSize=Enum.AutomaticSize.Y
-  create('UIListLayout',f,{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,gap or 8)});local pad=padding or 16;create('UIPadding',f,{PaddingTop=UDim.new(0,pad),PaddingBottom=UDim.new(0,pad),PaddingLeft=UDim.new(0,pad),PaddingRight=UDim.new(0,pad)});return f
+ local function setConnection(text,role)
+  model.footer.Text=(role=='green'and '●  'or '○  ')..text;model.footer:SetAttribute('TextRole',role or 'muted');model:style(model.footer,{TextColor3=role or 'muted'})
+  if helperBadge then helperBadge.Text=text;model:style(helperBadge,{TextColor3=role or 'muted'})end
  end
- local interactive=setmetatable({},{__mode='k'});local genericButtons=setmetatable({},{__mode='k'});local layoutHooks={}
- local function register(b)interactive[b]=true;return b end
- local function button(parent,value,y,h,primary)
-  local b=create('TextButton',parent,{Name=value,Text=value,TextTransparency=1,AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,Position=UDim2.fromOffset(0,y or 0),Size=UDim2.new(1,0,0,h or 38),ZIndex=10000})
-  local box=model:clone(get('Design',primary and'Button / Receive from Penpot'or'Button / Open JSON bundle'),b);box.Position=UDim2.new();box.Size=UDim2.fromScale(1,1)
-  local text=model:clone(get('Design','Label / Open JSON bundle'),b);text.Position=UDim2.fromOffset(8,0);text.Size=UDim2.new(1,-16,1,0);text.Text=value;text.TextWrapped=true
-  local function paint()style(box,{BackgroundColor3=not b.Interactable and'disabled'or primary and'accent'or'button'});style(text,{TextColor3=not b.Interactable and'dim'or primary and'ink'or'text'})end
-  b:GetPropertyChangedSignal('Text'):Connect(function()text.Text=b.Text end);b:GetPropertyChangedSignal('Interactable'):Connect(paint);genericButtons[b]={paint=paint,label=text,box=box};register(b);paint();return b
+ local Front=require(script.Parent.ImportView)
+ local function invalidate()failedPlan=nil;previewPlan=nil;options.allowClassChanges=false;refreshAction()end
+ local front,review=Front.build(model,Importer,options,controls,function()
+  invalidate();show(document and 'Import options changed. Review again.' or 'Options saved for the next design.')
+ end,function()
+  if previewPlan then previewPlan.options.allowClassChanges=options.allowClassChanges end
+  refreshAction()
+ end)
+ local sourceTitle,sourceMeta,receive=front.design.name,front.design.meta,front.design.receive
+ local targetLabel,targetButton=front.destination.target,front.destination.choose
+ local advancedFrame,json,useJSON,open=front.advanced.frame,front.advanced.json,front.advanced.useJSON,front.advanced.openButton
+ local designPrimary,reviewPrimary,backReview=front.actions.caption,review.actions.caption,review.actions.back
+ statuses.Design=front.actions.status;statuses.Review=review.actions.status
+ local reviewSummary,reviewTarget,preserved=review.summary.name,review.summary.destination,review.summary.preserved
+ local metrics={}
+ for _,key in {'added','updated','unchanged','removed'}do metrics[key]=review.summary[key]end
+ local uploadSummary,imageSummary=review.images.uploads,review.images.description
+ local qualityText,changeList,warningList=review.quality.details,review.changes.details,review.warnings.details
+ local replacementCard,replacementDetail,repaintReplacement=review.approval.frame,review.approval.detail,review.approval.repaint
+ local layout=model.workflow
+ local semibold=Font.new(Font.fromEnum(Enum.Font.BuilderSans).Family,Enum.FontWeight.SemiBold)
+ local function wrapped(parent,value)
+  local item=label(parent,value,11,'muted')
+  item.LineHeight=1.5
+  model:new('UISizeConstraint',item,{MinSize=Vector2.new(0,layout.findingLine)})
+  return item
  end
- local options={responsive=false,hideRemoved=false,force=false,allowClassChanges=false,nativeGrids=false,generateRefs=false}
- local previewPlan,document,token,target=nil,nil,nil,game.StarterGui
- local lastImported,lastVerification,primary,refreshTemplates;local pendingImages=0;local busy=false;local currentTab='Design';local destroyed=false
- local showTab,refreshAction,requestLayout,setTheme,verifyClick,previewClick,applyClick;local controls={}
- local function customPage(name,title,sub)
-  local p=stack(body,name,18);p.Position=UDim2.fromOffset(24,29);p.Size=UDim2.new(0,440,0,0);p.Visible=false;pages[name]=p;model.named[name]={}
-  order(paragraph(p,title,25,'text','bold'),-2);order(paragraph(p,sub,12,'muted'),-1);return p
+ local verifyIntro=order(model:card(verifyPage,'Imported design'),1);local verifySummary=wrapped(verifyIntro,'Receive the same design before checking its imported objects.')
+ model:cardAction(verifyIntro,label(verifyIntro,'Read-only',11,'muted'),60)
+ local verifyList=order(model:stack(verifyPage,'Verification findings',layout.gap),2)
+ local verifyHelp,verifyHelpFrame=model:disclosure(verifyPage,'What verification checks',true);verifyHelpFrame.LayoutOrder=3
+ label(verifyHelp,'Objects, classes, parenting, properties, fonts, image references, text overflow and unexpected overlaps. Verification is read-only and does not compare screenshots.',11,'muted')
+ statuses.Verify.Text='Verification is read-only. Visual review is still needed.'
+ local verifyButton=order(button(verifyActions,'Verify import',true),100)
+ local templateCard=order(model:card(templatesPage,'Map a component'),1);label(templateCard,'Select an archivable UI object in Explorer. Its appearance, children and scripts become the reusable template.',11,'muted')
+ label(templateCard,'Template key',11);local templateKey=model:textbox(templateCard,'e.g. PrimaryButton');templateKey.Size=UDim2.new(1,0,0,layout.input)
+ local templateStatus=wrapped(templateCard,'')
+ local mappingsArea,mappingsFrame=model:disclosure(templatesPage,'Mapped in this place');mappingsFrame.LayoutOrder=2;local templateMappings=wrapped(mappingsArea,'No templates mapped yet.')
+ local remapNotice=order(label(templatesPage,'Mapping updated. Existing clones stay unchanged until you review and approve their replacement.',11,'amber'),3);remapNotice.Visible=false;remapNotice.Name='Remap notice'
+ local mapTemplate=order(button(templateActions,'Map selected component',true),100);statuses.Templates.Text='Use this template key on a layer in Penpot.'
+ local helperCard=order(model:card(setupPage,'Local helper'),1);local helperState=wrapped(helperCard,'Not checked. Start the helper on this computer.');local checkHelper=button(helperCard,'Check local connection')
+ checkHelper.Size=UDim2.new(1,0,0,layout.checkButton);checkHelper.FontFace=semibold;checkHelper.TextSize=14
+ helperBadge=label(helperCard,'Not checked',11,'muted');model:cardAction(helperCard,helperBadge,95)
+ local uploadCard=order(model:card(setupPage,'Image uploads'),2)
+ local uploadBadge=label(uploadCard,'Optional',11,'muted');model:cardAction(uploadCard,uploadBadge,65)
+ local uploadInfo=wrapped(uploadCard,'Configure uploads only when new image assets need a key.')
+ local setupButton=button(uploadCard,'Helper status & setup')
+ local setupHelp,setupHelpFrame=model:disclosure(setupPage,'Setup help');setupHelpFrame.LayoutOrder=3
+ wrapped(setupHelp,layout.instructions)
+ local helperDownload=button(setupHelp,'Download helper')
+ local progressDesign=progressPage.Introduction.Description;local progressCard=order(model:card(progressPage),2)
+ local progressHeading=order(model:new('Frame',progressCard,{Name='Progress heading',Size=UDim2.new(1,0,0,20),BackgroundTransparency=1}),1)
+ local progressCaption=label(progressHeading,'Validating design',12);progressCaption.TextYAlignment=Enum.TextYAlignment.Center;progressCaption.AutomaticSize=Enum.AutomaticSize.None;progressCaption.Size=UDim2.new(1,-42,1,0)
+ local progressValue=label(progressHeading,'',11,'muted');progressValue.TextYAlignment=Enum.TextYAlignment.Center;progressValue.AutomaticSize=Enum.AutomaticSize.None;progressValue.Position=UDim2.new(1,-40,0,0);progressValue.Size=UDim2.new(0,40,1,0);progressValue.TextXAlignment=Enum.TextXAlignment.Right
+ local track=order(model:new('Frame',progressCard,{Name='Progress track',Size=UDim2.new(1,0,0,layout.track),BorderSizePixel=0}),2);model:style(track,{BackgroundColor3='button'});model:round(track,3)
+ local progressFill=model:new('Frame',track,{Name='Progress fill',Size=UDim2.fromScale(0,1),BorderSizePixel=0});model:style(progressFill,{BackgroundColor3='accent'});model:round(progressFill,3)
+ local steps=order(model:stack(progressCard,'Import steps',layout.stepPitch-layout.findingLine),3)
+ local stageRows={}
+ for i,caption in layout.steps do
+  local row=order(wrapped(steps,caption),i)
+  row.TextYAlignment=Enum.TextYAlignment.Center
+  model:new('UIPadding',row,{PaddingLeft=UDim.new(0,layout.stepIndent)})
+  local dot=model:new('Frame',row,{Name='Stage',BorderSizePixel=0,Position=UDim2.new(0,-layout.stepIndent,.5,-3),Size=UDim2.fromOffset(6,6)})
+  model:round(dot,3);model:style(dot,{BackgroundColor3='dim'})
+  stageRows[i]=row
  end
- local importPage=pages.Design;local progressPage=pages.Progress;local completePage=pages.Complete
- local reviewPage=customPage('Review','Review your import','Check the changes before they reach your place.')
- local verifyPage=customPage('Verify','Verify your import','Compare imported objects with the received design.')
- local settingsPage=customPage('Options','Preferences','Choose your appearance and import behavior.')
- local setupPage=customPage('Setup','Connect your tools','The local helper links Penpot and this Studio session.')
- local templateOverlay=customPage('Templates','Reusable templates','Map Penpot layers to your own Studio components.')
- local sourceTitle=get('Design','Source title');local sourceMeta=get('Design','Source hint');sourceTitle.TextWrapped=false;sourceTitle.TextTruncate=Enum.TextTruncate.AtEnd
- local receive=register(model:button('Design','Receive from Penpot',true));local open=register(model:button('Design','Open JSON bundle'));local paste=register(model:button('Design','Paste JSON'));local targetButton=register(model:button('Design','Use selection'));local targetLabel=get('Design','Destination value');targetLabel.TextWrapped=false;targetLabel.TextTruncate=Enum.TextTruncate.AtEnd
- local advanced=register(model:hit(importPage,'Advanced JSON & mappings',get('Design','Advanced settings')))
- local hint=get('Design','Review prerequisite');local designPrimary=register(model:button('Design','Review import',true));primary=designPrimary
- local sourceRowTop={};local optionDefinitions={{'hideRemoved','Hide removed layers'},{'nativeGrids','Native uniform grids'},{'generateRefs','Gameplay references'},{'force','Use design values'},{'allowClassChanges','Allow object replacement'}}
- local switchPainters={};local optionControls={}
- local function bindToggle(parent,track,thumb,key)
-  local b=register(model:hit(parent,'Toggle '..key,track));local original=thumb.Position
-  local function paint()style(track,{BackgroundColor3=options[key]and'accent'or'toggle'});style(thumb,{BackgroundColor3=options[key]and'ink'or'thumb'});thumb.Position=original+UDim2.fromOffset(options[key]and 14 or 0,0)end
-  b.MouseButton1Click:Connect(function()if busy then return end;options[key]=not options[key];previewPlan=nil;for _,fn in switchPainters do fn()end;refreshAction()end);table.insert(switchPainters,paint);optionControls[key]=optionControls[key]or{};table.insert(optionControls[key],b);paint();return b
+ local progressDetail=order(wrapped(progressCard,''),4)
+ progressDetail.Name='Progress detail';progressDetail.RichText=true
+ order(wrapped(progressPage,'Import runs as one Studio undo operation.'),6)
+ local success=order(model:card(completePage),1)
+ local resultRow=order(model:new('Frame',success,{Name='Imported design',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1}),1)
+ local check=model:icon(resultRow,'workflowCheck',layout.check)
+ if check then check.Position=UDim2.new(0,layout.check/2,.5,0);model:style(check,{ImageColor3='muted'})end
+ local resultInfo=model:stack(resultRow,'Result',layout.mappingGap)
+ resultInfo.Position=UDim2.fromOffset(layout.resultIndent,0);resultInfo.Size=UDim2.new(1,-layout.resultIndent,0,0)
+ local successTitle=label(resultInfo,'',13)
+ local successTarget=wrapped(resultInfo,'')
+ local successSummary=order(wrapped(success,''),2)
+ local resultMetrics={}
+ for _,key in {'added','updated','images','conflicts'}do local n=label(success,'0',11,'muted');n.Name=key;n.Visible=false;resultMetrics[key]=n end
+ local completionCard=order(model:card(completePage,'Local edits'),2);local completionEdits=label(completionCard,'',11,'muted');local backToImport=order(button(completeActions,'Back to import',false,true),80);local completeVerify=order(button(completeActions,'Verify import',true),100)
+ local failureCard=order(model:card(failurePage),1);local failureText=label(failureCard,'',12,'amber');local failureHelp=label(failureCard,'',11,'muted');local failureSetup=order(button(failurePage,'Helper status & setup'),3)
+ local failureBack=order(button(failureActions,'Back to review',false,true),80);local retryReview=order(button(failureActions,'Review import again',true),100)
+ local function selectionHint()
+  local picked=Selection:Get()[1]
+  templateStatus.Text=picked and 'Explorer selection · '..picked.Name or 'Select a UI object in Explorer to map it.'
  end
- local tracks=model:list('Design','Toggle / Off');local thumbs=model:list('Design','Toggle thumb')
- for i,d in optionDefinitions do bindToggle(importPage,tracks[i],thumbs[i],d[1])end
- local setupIntro=order(card(setupPage,'Helper instructions'),1);order(paragraph(setupIntro,'One local helper. Two connected tools.',16,'text'),1);order(paragraph(setupIntro,'Start the helper on this computer, then prepare and send a selection from the Penpot companion. Your finished game works without the helper.',12,'muted'),2)
- local setupSteps=order(card(setupPage,'Setup steps'),2);paragraph(setupSteps,'1. Extract the helper ZIP and run Start-Penpot-Bridge.cmd.\n\n2. Allow 127.0.0.1 if Studio asks. That address is your own computer.\n\n3. Prepare a selection in Penpot and send it to Studio.',12,'muted')
- local checkHelper=order(button(setupPage,'Check local connection',0,40,true),3);local helperState=order(paragraph(setupPage,'Not checked yet. Start the helper, then check the connection.',12,'muted'),4)
- local function urlField(parent,name,value)local b=create('TextBox',parent,{Name=name,Text=value,TextEditable=false,ClearTextOnFocus=false,TextWrapped=true,FontFace=Font.fromEnum(Enum.Font.RobotoMono),TextSize=12,Size=UDim2.new(1,0,0,58),BorderSizePixel=0});style(b,{BackgroundColor3='card',TextColor3='text'});round(b,8);border(b);create('UIPadding',b,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)});return b end
- order(paragraph(setupPage,'HELPER STATUS & OPTIONAL IMAGE UPLOADS',10,'dim'),5);local helperURL=order(urlField(setupPage,'Helper address','http://127.0.0.1:43129/setup'),6)
- order(paragraph(setupPage,'The helper is required for the local connection. A Roblox upload key is optional until you need new image uploads.',12,'muted'),7)
- local downloadURL=order(urlField(setupPage,'Public helper download','https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/latest'),8)
- local reviewSummary=order(paragraph(reviewPage,'No changes reviewed yet',18,'text'),1)
- local reviewCounts=create('Frame',reviewPage,{Name='Change counts',LayoutOrder=2,Size=UDim2.new(1,0,0,91),BackgroundTransparency=1});local metrics={}
- for i,d in {{'added','New'},{'updated','Changed'},{'unchanged','Same'},{'removed','Removed'}}do
-  local box=model:clone(get('Complete','Metric / Created'),reviewCounts);box.Position=UDim2.new((i-1)/4,0,0,0);box.Size=UDim2.new(.25,-6,0,91)
-  local v=model:clone(get('Complete','Metric value / Created'),box);v.Position=UDim2.fromOffset(6,10);v.Size=UDim2.new(1,-12,0,37);v.Text='—';v.TextXAlignment=Enum.TextXAlignment.Center;metrics[d[1]]=v
-  local caption=model:clone(get('Complete','Metric label / Created'),box);caption.Position=UDim2.fromOffset(4,55);caption.Size=UDim2.new(1,-8,0,22);caption.Text=d[2];caption.TextXAlignment=Enum.TextXAlignment.Center
- end
- local reviewPrimary=order(button(reviewPage,'Import design',0,42,true),3);local primaryByPage={Design=designPrimary,Review=reviewPrimary}
- order(paragraph(reviewPage,'CONVERSION DETAILS',10,'dim'),4);local changeList=order(paragraph(reviewPage,'Receive a design and choose Review import to see what will change.',13,'muted'),5);changeList.LineHeight=1.25
- local verifyIntro=order(card(verifyPage,'Verification explanation'),1);order(paragraph(verifyIntro,'Check the imported result',16,'text'),1);order(paragraph(verifyIntro,'Checks objects, fonts, images and layout against the received design. Select an imported container if this place has several copies. Verification changes nothing; visual review is still useful.',12,'muted'),2)
- local verifyButton=order(button(verifyPage,'Verify import',0,40,true),2);local verifySummary=order(paragraph(verifyPage,'Receive a design to check its imported objects.',14,'muted'),3);local verifyList=order(stack(verifyPage,'Verification findings',10),4)
- local function layoutFindings()if requestLayout then requestLayout()end end
- local function clearVerification()for _,i in verifyList:GetChildren()do if i:IsA('GuiObject')then i:Destroy()end end;lastVerification=nil;verifySummary.Text=document and'Ready to check the matching imported design.'or'Receive a design to check its imported objects.';style(verifySummary,{TextColor3='muted'});layoutHooks={}end
- local appearance=order(card(settingsPage,'Appearance'),1);order(paragraph(appearance,'Appearance',16,'text'),1);order(paragraph(appearance,'Choose the background you prefer.',12,'muted'),2)
- local appearanceRow=create('Frame',appearance,{Name='Appearance choices',LayoutOrder=3,BackgroundTransparency=1,Size=UDim2.new(1,0,0,38)})
- local darkButton=button(appearanceRow,'Dark',0,38,false);darkButton.Size=UDim2.new(.5,-5,0,38);local lightButton=button(appearanceRow,'Light',0,38,false);lightButton.Position=UDim2.new(.5,5,0,0);lightButton.Size=UDim2.new(.5,-5,0,38)
- darkButton.MouseButton1Click:Connect(function()if not busy then setTheme('dark')end end);lightButton.MouseButton1Click:Connect(function()if not busy then setTheme('light')end end)
- order(paragraph(settingsPage,'SYNC & EDITABILITY',10,'dim'),2);local settingsRows=order(stack(settingsPage,'Import preferences',0),3)
- for index,d in optionDefinitions do
-  local title=get('Design','Option / '..d[2]);local top=title.Position.Y.Offset-1;local row=create('Frame',settingsRows,{Name=d[1],LayoutOrder=index,Size=UDim2.new(1,0,0,54),BackgroundTransparency=1});local track,thumb
-  for _,item in importPage:GetChildren()do if item:IsA('GuiObject')and item.Position.Y.Offset>=top and item.Position.Y.Offset<top+54 and not item:IsA('GuiButton')then local c=model:clone(item,row);c.Position-=UDim2.fromOffset(24,top);if c.Name=='Toggle / Off'then track=c elseif c.Name=='Toggle thumb'then thumb=c end end end
-  assert(track and thumb,'Missing imported settings row');bindToggle(row,track,thumb,d[1])
- end
- local settingsAdvanced=order(button(settingsPage,'Advanced JSON & mappings',0,42,false),4);local templateButton=order(button(settingsPage,'Manage reusable templates',0,42,false),5)
- local templateModal=order(card(templateOverlay,'Template mapping'),1);order(paragraph(templateModal,'Map a Studio component',16,'text'),1);order(paragraph(templateModal,'Select a UI object in Explorer, give it a key, then use that key on a Reusable template layer in Penpot.',12,'muted'),2)
- local templateKey=create('TextBox',templateModal,{Name='Template key',LayoutOrder=3,ZIndex=2,Size=UDim2.new(1,0,0,38),BorderSizePixel=0,Text='',PlaceholderText='Template key, e.g. PrimaryButton',ClearTextOnFocus=false,FontFace=get('Design','Source hint').FontFace,TextSize=get('Design','Source hint').TextSize});style(templateKey,{BackgroundColor3='sidebar',TextColor3='text',PlaceholderColor3='dim'});round(templateKey,7);border(templateKey);register(templateKey)
- local mapTemplate=order(button(templateModal,'Map selected component',0,40,true),4);order(paragraph(templateOverlay,'Clones retain your component’s appearance, children and scripts. Map again after editing a template; refreshing existing clones requires reviewed replacement.',12,'muted'),2);order(paragraph(templateOverlay,'MAPPED IN THIS PLACE',10,'dim'),3);local templateMappings=order(paragraph(templateOverlay,'No templates mapped yet.',13,'text'),4)
- local progressDesign=get('Progress','Design name');local progressTarget=get('Progress','Design destination');progressDesign.TextWrapped=false;progressDesign.TextTruncate=Enum.TextTruncate.AtEnd
- local progressCaption=get('Progress','Progress description');local progressValue=get('Progress','Progress value');local progressFill=get('Progress','Progress fill');local progressQuality=get('Progress','Summary values')
- local stepNames={'Validating design','Preparing images','Building native UI','Finalizing import'};local stepDetails=model:list('Progress','Step detail');local badges={};for _,name in {'Completed step','Step / active','Step / pending'}do for _,i in model:list('Progress',name)do table.insert(badges,i)end end;table.sort(badges,function(a,b)return a.Position.Y.Offset<b.Position.Y.Offset end)
- local progressTicks=model:list('Progress','Icon / check');local activeDots={get('Progress','Active step center')}
- for i=3,4 do progressTicks[i]=model:clone(progressTicks[1],progressPage);progressTicks[i].Position=progressTicks[1].Position+UDim2.fromOffset(0,(i-1)*73)end
- for i=2,4 do activeDots[i]=model:clone(activeDots[1],progressPage)end
- local successDescription=get('Complete','Success description');successDescription.TextWrapped=false;successDescription.TextTruncate=Enum.TextTruncate.AtEnd
- local resultMetrics={added=get('Complete','Metric value / Created'),updated=get('Complete','Metric value / Updated'),images=get('Complete','Metric value / Image surfaces'),conflicts=get('Complete','Metric value / Local edits kept')};get('Complete','Metric label / Local edits kept').Text='Local properties kept'
- local successDetailLabels=model:list('Complete','Summary detail');local successTitles={get('Complete','Summary / Editable UI created'),get('Complete','Summary / Images assigned'),get('Complete','Summary / Local edits preserved')}
- local backToImport=register(model:button('Complete','Back to import'));local completeVerify=register(model:button('Complete','Verify import',true))
- local connection=get('Shared','Connection status');local helperDot=get('Shared','Connected indicator');local connectionButton=register(model:hit(root,'Connection',get('Shared','Connection label')));connectionButton.Position=UDim2.new(0,10,1,-87);connectionButton.Size=UDim2.fromOffset(116,64)
- local tabs={};local activeNav=get('Shared','Active navigation');local marker=get('Shared','Active marker');local navNames={Design='Import',Review='Review',Verify='Verify',Templates='Templates',Options='Settings'}
- for name,value in navNames do local caption=get('Shared','Navigation / '..value);local b=register(model:hit(root,name,caption));b.Position=UDim2.fromOffset(10,caption.Position.Y.Offset-4);b.Size=UDim2.fromOffset(116,38);tabs[name]=b;b.MouseButton1Click:Connect(function()if not busy then showTab(name)end end)end
- tabs.Setup=connectionButton;connectionButton.MouseButton1Click:Connect(function()if not busy then showTab('Setup')end end)
- local overlay=create('Frame',root,{Name='Advanced',Size=UDim2.fromScale(1,1),Visible=false,BorderSizePixel=0,ZIndex=20000});style(overlay,{BackgroundColor3='bg'})
- local modal=create('Frame',overlay,{Name='JSON editor',Position=UDim2.fromOffset(24,24),Size=UDim2.new(1,-48,1,-48),BackgroundTransparency=1})
- local modalTitle=label(modal,'Advanced JSON',0,34,20,C.text)
- local json=create('TextBox',modal,{Name='JSON',Position=UDim2.fromOffset(0,48),Size=UDim2.new(1,0,1,-116),BorderSizePixel=0,FontFace=Font.fromEnum(Enum.Font.RobotoMono),TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,MultiLine=true,ClearTextOnFocus=false,TextWrapped=true,Text=''});style(json,{BackgroundColor3='card',TextColor3='text'});round(json,8)
- local saveJSON=button(modal,'Use this JSON',0,42,true);saveJSON.Position=UDim2.new(0,0,1,-44);local close=button(modal,'×',0,32,false);close.Position=UDim2.new(1,-34,0,0);close.Size=UDim2.fromOffset(34,32);close.MouseButton1Click:Connect(function()overlay.Visible=false end)
- local errorNotice=create('Frame',root,{Name='Error details',Position=UDim2.new(0,160,1,-194),Size=UDim2.new(0,440,0,180),Visible=false,BorderSizePixel=0,ZIndex=30000});style(errorNotice,{BackgroundColor3='card'});round(errorNotice,8);border(errorNotice)
- local errorTitle=label(errorNotice,'Something needs attention',10,26,13,C.amber);errorTitle.Position=UDim2.fromOffset(14,10);errorTitle.Size=UDim2.new(1,-64,0,26)
- local errorScroll=create('ScrollingFrame',errorNotice,{Position=UDim2.fromOffset(14,43),Size=UDim2.new(1,-28,1,-55),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new()});style(errorScroll,{ScrollBarImageColor3='line'});local errorText=paragraph(errorScroll,'',13,'text');errorText.Size=UDim2.new(1,-8,0,0)
- local dismissError=button(errorNotice,'×',10,28,false);dismissError.Position=UDim2.new(1,-36,0,9);dismissError.Size=UDim2.fromOffset(28,28);dismissError.MouseButton1Click:Connect(function()errorNotice.Visible=false end)
- for _,i in overlay:GetDescendants()do if i:IsA('GuiObject')then i.ZIndex=20001 end end;for _,i in errorNotice:GetDescendants()do if i:IsA('GuiObject')then i.ZIndex=30001 end end
- local status=paragraph(root,'',12,'muted');status.Name='Progress';status.Visible=false
- local function setConnection(value,role)connection.Text=value;style(connection,{TextColor3=role});style(helperDot,{BackgroundColor3=role})end
- setConnection('Not checked','dim')
- local function show(value,errorState)status.Text=value;errorNotice.Visible=errorState==true;if errorState then errorText.Text=value end;if requestLayout then requestLayout()end end
- refreshAction=function()
-  primary=primaryByPage[currentTab]or designPrimary;controls.primary=primary
-  designPrimary.Interactable=not busy and document~=nil;reviewPrimary.Interactable=not busy and previewPlan~=nil
-  reviewPrimary.Text=previewPlan and(pendingImages>0 and'Upload images & import'or'Import design')or'Review the design first'
-  local active=(currentTab=='Progress'or currentTab=='Complete')and'Design'or currentTab
-  for name,label in navNames do local caption=get('Shared','Navigation / '..label);style(caption,{TextColor3=name==active and'text'or'muted'})end
-  if navNames[active]then local y=get('Shared','Navigation / '..navNames[active]).Position.Y.Offset-4;activeNav.Position=UDim2.fromOffset(10,y);marker.Position=UDim2.fromOffset(10,y+10);activeNav.Visible=true;marker.Visible=true else activeNav.Visible=false;marker.Visible=false end
-  if requestLayout then requestLayout()end
- end
- showTab=function(name)assert(pages[name],'Unknown page');currentTab=name;model:show(name);if name=='Templates'and refreshTemplates then refreshTemplates()end;refreshAction()end
- local function setProgress(step,fraction,detail)
-  if currentTab~='Progress'then showTab('Progress')end
-  progressCaption.Text=stepNames[step];progressValue.Text=fraction and string.format('%d%%',math.floor(fraction*100+.5))or'';progressFill.Size=UDim2.fromOffset(440*math.clamp(fraction or 0,0,1),progressFill.Size.Y.Offset)
-  for i=1,4 do local done=i<step;local active=i==step;badges[i].BackgroundTransparency=done and 0 or 1;style(badges[i],{BackgroundColor3='green'});local stroke=badges[i]:FindFirstChildWhichIsA('UIStroke')or border(badges[i]);style(stroke,{Color=done and'green'or active and'accent'or'line'});progressTicks[i].Visible=done;activeDots[i].Visible=active;activeDots[i].Position=badges[i].Position+UDim2.fromOffset(6,6);local caption=get('Progress','Step / '..stepNames[i]);style(caption,{TextColor3=i<=step and'text'or'dim'});stepDetails[i].Text=active and(detail or stepNames[i])or done and'Completed.'or'Pending';style(stepDetails[i],{TextColor3=i<=step and'muted'or'dim'})end
- end
- local function showCompletion(plan)
-  local s,q=plan.stats,plan.quality;successDescription.Text=plan.document.design.name..' is ready in '..target.Name..'.'
-  for key,i in resultMetrics do i.Text=tostring(key=='images'and q.images or s[key]or 0)end
-  successTitles[1].Text='Editable UI imported';successDetailLabels[1].Text=string.format('%d created · %d updated · %d unchanged.',s.added,s.updated,s.unchanged)
-  successTitles[2].Text=q.images>0 and'Images assigned'or'No image surfaces needed';successDetailLabels[2].Text=q.images>0 and string.format('%d image surfaces linked.',q.images)or'This import uses native editable UI.'
-  successTitles[3].Text=s.conflicts>0 and'Local edits preserved'or'Import settings applied';successDetailLabels[3].Text=s.conflicts>0 and string.format('%d local property overrides retained.',s.conflicts)or'Your reviewed options were applied.';showTab('Complete')
- end
- local function guard(fn)
-  if busy then return end;busy=true;for b in interactive do if b.Parent then b.Interactable=false end end
-  local ok,e=pcall(fn);busy=false;status.Visible=false;for b in interactive do if b.Parent then b.Interactable=true end end;refreshAction();for _,paint in switchPainters do paint()end
-  if not ok then if currentTab=='Progress'then showTab(previewPlan and'Review'or'Design')end;show(tostring(e):gsub('^.-:%d+: ',''),true);warn('[Penpot Bridge] '..tostring(e))end
- end
-
- refreshTemplates=function()
-  local lines={};for key,value in Importer.getTemplates()do table.insert(lines,key..' → '..value.instance:GetFullName())end;table.sort(lines)
-  templateMappings.Text=#lines>0 and table.concat(lines,'\n\n')or 'No templates mapped yet.'
- end
- templateButton.MouseButton1Click:Connect(function()guard(function()refreshTemplates();showTab('Templates') end)end)
- mapTemplate.MouseButton1Click:Connect(function()guard(function()
-  Importer.mapTemplate(templateKey.Text,Selection:Get()[1]);previewPlan=nil;refreshTemplates();show('Template mapping saved. Review the design before importing refreshed templates.')
- end)end)
- local function checkConnection()
-  helperState.Text='Checking the helper on this PC…'
-  local ok,value=pcall(function()token=Assets.connect();return Assets.status(token)end)
-  if not ok then
-   token=nil;setConnection('Offline','amber')
-   helperState.Text='Cannot reach the helper. Run Start-Penpot-Bridge.cmd, then check again. If Roblox denied access, check this plugin’s HTTP permission.';style(helperState,{TextColor3='amber'})
-   show('Connection failed. Follow the Setup steps.',true);return false
+ model:connect(Selection.SelectionChanged,function()if currentTab=='Templates' or currentTab=='Mapping' then selectionHint()end end)
+ local function refreshTemplates()
+  local lines={}
+  for key,value in Importer.getTemplates()do
+   table.insert(lines,key..' · revision '..tostring(value.revision):sub(1,8)..'\n'..value.instance:GetFullName())
   end
-  setConnection('Connected','green')
-  helperState.Text=value.configured and 'Helper running · image uploads ready. Continue to Import.' or 'Helper running · image uploads need setup at the address below.';style(helperState,{TextColor3=value.configured and'green'or'amber'})
-  plugin:SetSetting('SetupSeen_v2',true);show(value.configured and 'Connected. In Penpot, prepare and send your design.' or 'Design transfer is ready. Configure image uploads only when you need new image assets.')
-  return true
+  table.sort(lines);templateMappings.Text=#lines>0 and table.concat(lines,'\n\n')or 'No templates mapped yet.'
  end
- checkHelper.MouseButton1Click:Connect(function()guard(checkConnection)end)
- local function loadDocument(value)
-  local d=type(value)=='string' and Http:JSONDecode(value) or value
-  Importer.validate(d);document=d;previewPlan=nil;lastImported=nil;clearVerification()
+ local captionTask
+ local function stopCaptions()
+  if captionTask then task.cancel(captionTask);captionTask=nil end
+ end
+ showTab=function(name)
+  if name~='Review' and clearPreview then clearPreview()end
+  if name~='Progress'then stopCaptions()end
+  if name=='Options'then return end
+  assert(model.pages[name],'Unknown page');currentTab=name;model:show(name)
+  if name=='Templates'then refreshTemplates();selectionHint()end;refreshAction()
+ end
+ refreshAction=function()
+  local active=({Review=not model.arrange and 'Design' or nil,Progress='Design',Complete='Design',Failure='Design'})[currentTab]or currentTab
+  for key,b in nav do b.BackgroundTransparency=key==active and 0 or 1;model:style(b,{BackgroundColor3=key==active and 'button' or 'sidebar',TextColor3=key==active and 'text' or 'muted'});local icon=b:FindFirstChild('Icon');if icon then model:style(icon,{ImageColor3=key==active and 'text'or'muted'})end;local marker=b:FindFirstChild('Active indicator');if marker then marker.Visible=key==active end end
+  designPrimary.Text=document and 'Review import' or 'Receive from Penpot'
+  designPrimary.Interactable=not busy
+  receive.Visible=document~=nil
+  receive.Text='Receive again'
+  reviewPrimary.Interactable=not busy and previewPlan~=nil and not unknownUpload and (previewPlan.stats.classChanges==0 or options.allowClassChanges)
+  reviewPrimary.Text=pendingImages>0 and 'Upload images & import' or 'Import design';verifyButton.Interactable=not busy and document~=nil
+  retryReview.Interactable=not busy and document~=nil and not unknownUpload;repaintReplacement()
+  -- extra start
+  if model.refresh then model.refresh(currentTab,document,flags,busy)end
+  -- extra end
+  controls.primary=currentTab=='Review'and reviewPrimary or designPrimary;controls.status=statuses[currentTab]
+ end
+ local currentStep
+ local function guard(fn)
+  if busy then return end;busy=true;pageErrors[currentTab].Visible=false;for _,b in model.buttons do if b.Parent then b.Interactable=false end end
+  for _,i in root:GetDescendants()do if i:IsA('TextBox')then i.TextEditable=false end end
+  local ok,value=pcall(fn);busy=false
+  for _,b in model.buttons do if b.Parent then b.Interactable=true end end
+  for _,i in root:GetDescendants()do if i:IsA('TextBox')then i.TextEditable=true end end
+  refreshAction()
+  if not ok then
+   local message=tostring(value):gsub('^.-:%d+: ','')
+   if currentTab=='Progress'then
+    unknownUpload=message:lower():find('unknown',1,true)~=nil
+    local imageFailure=currentStep==2
+    failedPlan=imageFailure and previewPlan or nil
+    failurePage.Introduction['Page title'].Text=imageFailure and layout.failedTitle or 'Import needs attention'
+    failurePage.Introduction.Description.Text='Your design and settings are still available.'
+    failureSetup.Visible=imageFailure
+    failureBack.Text=unknownUpload and 'Back to import' or 'Back to review'
+    retryReview.Text=imageFailure and 'Retry image upload' or 'Review import again'
+    statuses.Failure.Text=unknownUpload and 'Check the upload outcome before sending again.' or 'Your source design remains available.'
+    failureText.Text=message;failureHelp.Text=unknownUpload and 'Roblox may already have accepted the upload. Check Creator Dashboard before retrying. No duplicate create request will be sent.' or 'Your design is still available. Resolve the error, then review the current scene again. An upload may exist even if a Studio import was cancelled.'
+    previewPlan=nil;options.allowClassChanges=false;retryReview.Visible=not unknownUpload;showTab('Failure')
+   else show(message,true)end
+   warn('[Penpot Bridge] '..message)
+  end
+  return ok and value or nil
+ end
+ local findings={};verifyList.Visible=false
+ local function clearVerification()
+  statuses.Verify.Text='Verification is read-only. Visual review is still needed.'
+  verifyList.Visible=false
+  for _,row in findings do row.Visible=false end;lastVerification=nil;if reportButton then reportButton.Visible=false end;verifySummary.Text=document and 'Ready to check the matching imported design.'or 'Receive the same design before checking its imported objects.'
+ end
+ loadDocument=function(value)
+  local d=type(value)=='string'and Http:JSONDecode(value)or value
+  -- extra start
+  d=Extra.unpack(d)
+  -- extra end
+  Importer.validate(d)
+  -- extra start
+  local adjusted=Extra.adjust(d,flags)
+  Importer.validate(adjusted);original=d;d=adjusted
+  -- extra end
   if Assets then Assets.pending(d,plugin,Importer)end
-  local count=0;local function walk(n)count+=1;for _,c in ipairs(n.children)do walk(c)end end;walk(d.design)
-  sourceTitle.Text=d.design.name;sourceMeta.Text=string.format('%d elements  ·  %d image surfaces\n%d × %d design pixels',count,#(d.assets or {}),d.design.width,d.design.height)
-  hint.Text='Reimport the same selection to sync changes. Local edits are preserved unless you choose otherwise.';show('Design received. Ready to review.');showTab('Design');primary.Text='Review import'
+  revision=nil;options.fonts={};if inspect then inspect(nil)end
+  document=d;previewPlan=nil;failedPlan=nil;options.allowClassChanges=false;lastImported=nil;unknownUpload=false;clearVerification()
+  local count=0;local function walk(n)count+=1;for _,child in n.children do walk(child)end end;walk(d.design)
+  sourceTitle.Text=d.design.name;sourceMeta.Text=string.format('%d layers · %d × %d · %d images',count,d.design.width,d.design.height,#(d.assets or {}));json.Text=Http:JSONEncode(original or d)
+  for _,e in pageErrors do e.Visible=false end;showTab('Design');show('Design received. Ready to review.')
+ end
+ local changeRows={}
+ local function selectChange(ix)
+  if busy or not previewPlan then return end
+  local row=changeRows[ix]
+  if not row or not row.button.Visible or not row.id then return end
+  local id=row.id
+  local obj=id and previewPlan.index[id]
+  if obj and obj:IsDescendantOf(game) and obj:IsDescendantOf(previewPlan.wrapper) and obj:GetAttribute('P2R_Id')==id and obj:GetAttribute('P2R_Source')==previewPlan.key and not obj:GetAttribute('P2R_Retired') then
+   Selection:Set({obj});show('Selected '..obj:GetFullName())
+  else show('The object is no longer available. Review again.',true)end
+ end
+ local function renderChanges(plan)
+  local count=0
+  for _,row in changeRows do row.button.Visible=false end
+  for _,replacement in {true,false}do
+   for _,c in plan.changes do
+    if count>=100 then break end
+    if (c.action=='class')~=replacement then continue end
+    count+=1
+    local ix=count
+    local row=changeRows[ix]
+    if not row then
+     local b=button(changeList.Parent,'',false,true)
+     b.AutomaticSize=Enum.AutomaticSize.Y;b.LayoutOrder=ix;b.TextXAlignment=Enum.TextXAlignment.Left
+     model:connect(b.MouseButton1Click,function()selectChange(ix)end)
+     row={button=b};changeRows[ix]=row
+    end
+    row.id=plan.index[c.id] and c.id or (c.parent and plan.index[c.parent] and c.parent)
+    local b=row.button;b.Visible=true;b.Interactable=not not row.id
+    b.Text=(replacement and 'Replace' or c.action)..' · '..c.name..(row.id and (row.id==c.id and '  ↗ Select' or '  ↗ Select parent') or '')
+   end
+  end
+  changeList.LayoutOrder=101;changeList.Visible=count==0 or #plan.changes>count
+  changeList.Text=count==0 and 'No layer changes.' or 'Additional changes omitted from this list.'
  end
  previewClick=function()
-  assert(document,'Choose a design first.')
+  assert(document,'Receive a design first.');options.allowClassChanges=false
+  previewPlan=nil;refreshAction()
   if Assets then Assets.pending(document,plugin,Importer)end
-  previewPlan=Importer.prepare(document,target,table.clone(options));local s=previewPlan.stats
-  local pending=Assets and #Assets.pending(document,plugin,Importer) or 0
-  pendingImages=pending
-  reviewSummary.Text='Changes for '..document.design.name;for key,value in metrics do value.Text=tostring(s[key])end
-  local lines={pending>0 and string.format('%d unique images will upload to your Roblox account.',pending) or 'No new image uploads needed.'}
-  if document.options then
-   table.insert(lines,'Text mode: '..tostring(document.options.textMode or 'legacy')..'.')
-   table.insert(lines,document.options.behaviors and 'Scrolling/panel tags enabled. Panel actions add a generated controller.' or 'Optional behavior tags are off.')
-  end
-  if previewPlan.nativeGroups then table.insert(lines,'Suitable opacity groups remain native and editable.') end
-  if document.tokens then table.insert(lines,string.format('%d token sets and %d themes retained.',#document.tokens.sets,#document.tokens.themes));if document.options and document.options.runtimeThemes then table.insert(lines,'An optional Penpot Theme ModuleScript will be generated. Your game must call Apply explicitly.')end end
-  local q=previewPlan.quality
-  table.insert(lines,string.format('\nIMPORT QUALITY\n%d native · %d image surfaces · %d smoothed surfaces\n%d covered by an ancestor image · %d substituted fonts\n%d native layouts',q.native,q.images,q.smoothed,q.covered,q.fonts,q.layouts))
-  table.insert(lines,'')
+
+  previewPlan=Importer.prepare(document,target,table.clone(options));local s,q=previewPlan.stats,previewPlan.quality
+  pendingImages=Assets and #Assets.pending(document,plugin,Importer)or 0
+  reviewSummary.Text=document.design.name;reviewTarget.Text=target:GetFullName()
+  for key,i in metrics do i.Text=tostring(s[key])end
+  preserved.Text=string.format('%d local %s protected · %d %s',s.conflicts,s.conflicts==1 and 'property' or 'properties',s.classChanges,s.classChanges==1 and 'replacement' or 'replacements')
+  uploadSummary.Text=pendingImages==0 and 'No new uploads' or pendingImages==1 and '1 new upload' or string.format('%d new uploads',pendingImages)
+  imageSummary.Text=pendingImages>0 and 'New image assets are resolved before Studio objects are changed.'or 'Existing image mappings will be reused.'
+  local lines={string.format('%d native layers\n%d image surfaces\n%d smoothed surfaces\n%d covered by ancestor images\n%d substituted fonts\n%d native layouts',q.native,q.images,q.smoothed,q.covered,q.fonts,q.layouts)}
+  if document.options then table.insert(lines,'Text mode: '..tostring(document.options.textMode or 'legacy'));table.insert(lines,document.options.behaviors and 'Panel actions enabled by the design.'or 'Optional panel actions are off.')end
+  if document.tokens then table.insert(lines,string.format('%d token sets · %d themes retained',#document.tokens.sets,#document.tokens.themes))end
   for index,item in q.items do if index<=150 then table.insert(lines,item.name..' — '..item.detail)end end
-  if #q.items>150 then table.insert(lines,string.format('… %d more layers. Export a smaller selection for a complete on-screen report.',#q.items-150))end
-  if s.conflicts>0 then table.insert(lines,string.format('%d local overrides will be preserved.',s.conflicts))end
-  if s.classChanges>0 then table.insert(lines,string.format('%d object type changes require the option to be enabled.',s.classChanges))end
-  if options.force then table.insert(lines,'Design values will overwrite unlocked local appearance changes.')end
-  if options.hideRemoved then table.insert(lines,'Removed elements will be hidden and retained.')end
-  table.insert(lines,'')
-  for ix,c in ipairs(previewPlan.changes)do if ix<=100 then table.insert(lines,({add='+',update='↻',class='◇',['retain stale']='−'})[c.action]..'  '..c.name)end end
-  if #previewPlan.warnings>0 then table.insert(lines,'\nDETAILS');for _,w in ipairs(previewPlan.warnings)do table.insert(lines,'• '..w);warn('[Penpot Bridge] '..w)end end
-  changeList.Text=table.concat(lines,'\n');showTab('Review');primary.Text=pending>0 and 'Upload images & import' or 'Import design';show('Review the changes, then import.')
+  if #q.items>150 then table.insert(lines,'Additional quality entries omitted. Use a smaller selection for the complete list.')end;qualityText.Text=table.concat(lines,'\n')
+  renderChanges(previewPlan)
+  inspect(previewPlan,token)
+  local warnings=table.clone(previewPlan.warnings)
+  if options.force then table.insert(warnings,'Design values overwrite unlocked local appearance edits. Explicit locks remain protected.')end
+  if options.hideRemoved then table.insert(warnings,'Removed layers will be hidden and retained.')end
+  warningList.Text=#warnings>0 and table.concat(warnings,'\n')or 'No additional warnings.'
+  review.warnings.toggle.Text='Warnings & local edits · '..#warnings
+  replacementCard.Visible=s.classChanges>0;local replacements={}
+  for _,item in previewPlan.items do if item.kind=='class'then table.insert(replacements,item.props.Name..': '..item.existing.ClassName..' → '..item.class..(item.template and ' / template revision updated'or ''))end end
+  replacementDetail.Text='These objects require replacement:\n'..table.concat(replacements,'\n')
+  showTab('Review');show('Nothing has changed in Studio.')
+  if revision then
+   local ok=pcall(Assets.inbox,token,revision.."/report")
+   if not ok then show("Newer version available or expired. Reviewing your received copy.")end
+  end
+ end
+ local captions={
+  {'Validating design','Checking the import plan','Comparing Studio objects','Checking for changes','Reviewing the destination'},
+  {'Resolving image assets','Preparing images','Working through images','Matching image assets','Getting images ready'},
+  {'Creating and updating UI','Building the interface','Applying layer changes','Updating Studio objects','Putting the UI together'},
+  {'Finalizing import','Finishing up','Wrapping up the import','Getting ready to verify','Almost done'},
+ }
+ local nextCaption={1,1,1,1}
+ local function rotateCaption()
+  local choices=captions[currentStep]
+  local index=nextCaption[currentStep]
+  progressCaption.Text=choices[index]
+  nextCaption[currentStep]=index%#choices+1
+  captionTask=task.delay(3,rotateCaption)
+ end
+ local function progress(step,fraction,detail)
+  if currentTab~='Progress'then showTab('Progress')end
+  if currentStep~=step or not captionTask then
+   stopCaptions();currentStep=step;rotateCaption()
+  end
+  local portion=math.clamp((step-1+(fraction or 0))/#stageRows,0,1)
+  progressFill.Size=UDim2.fromScale(portion,1)
+  progressValue.Text=string.format('%d%%',math.floor(portion*100+.5))
+  for i,row in stageRows do
+   model:style(row,{TextColor3=i==step and 'text' or 'muted'})
+   model:style(row.Stage,{BackgroundColor3=i<step and 'green' or i==step and 'accent' or 'dim'})
+  end
+  progressDetail.Text=detail or '';task.wait()
+ end
+ local function imageProgress(index,total,name)
+  local safeName=tostring(name):gsub('&','&amp;'):gsub('<','&lt;'):gsub('>','&gt;')
+  progress(2,(index-1)/math.max(1,total),string.format('<b>Image %d of %d:</b> %s',index,total,safeName))
  end
  applyClick=function()
-  assert(document and previewPlan,'Review the import first.')
-  progressDesign.Text=document.design.name;progressTarget.Text='Penpot selection / '..target:GetFullName()
-  local q=previewPlan.quality;progressQuality.Text=string.format('%d native layers · %d image surfaces',q.native,q.images)
-  setProgress(1,nil,'Checking the source and your reviewed changes.');task.wait()
-  local latest=Importer.prepare(document,target,table.clone(options));for k,v in latest.stats do assert(v==previewPlan.stats[k],'The scene changed. Review the import again.')end
-  setProgress(2,nil,pendingImages>0 and'Resolving image assets for this import.'or'No new uploads needed.');task.wait()
-  if Assets then Assets.upload(document,plugin,token,function(index,total,name)
-   setProgress(2,total>0 and(index-1)/total or nil,string.format('Image %d of %d: %s',index,total,name))
-  end,Importer)end
-  latest=Importer.prepare(document,target,table.clone(options));setProgress(3,0,'Creating frames, text and controls.');task.wait()
-  local imported=Importer.apply(latest,function(done,total)setProgress(3,total>0 and done/total or nil,string.format('%d of %d objects processed.',done,total))end)
-  setProgress(4,nil,'Finishing the Studio undo operation.');task.wait()
-  lastImported=imported;clearVerification();verifySummary.Text='Import complete. Click Verify import to check it.'
-  Selection:Set({imported});previewPlan=nil;showCompletion(latest);show('Imported successfully. Re-export this design to sync changes.');setConnection(token and'Connected'or'Bundle loaded','green')
-  return imported
+  assert(document and previewPlan,'Review the import first.');assert(not unknownUpload,'Resolve the unknown upload outcome before another import.')
+  assert(previewPlan.stats.classChanges==0 or options.allowClassChanges,'Approve the replacements in this reviewed import first.')
+  progressDesign.Text=document.design.name..' → '..target:GetFullName();progress(1,nil,'Checking the scene against the reviewed plan.')
+  local latest=Importer.prepare(document,target,table.clone(options))
+  local function checkTargets()
+   Importer.checkRows(previewPlan,latest)
+   assert(Importer.sameReplacements(previewPlan,latest),'Replacement targets changed. Review the import again.')
+  end
+  checkTargets()
+  for key,value in latest.stats do assert(value==previewPlan.stats[key],'The scene changed. Review the import again.')end
+  progress(2,nil,pendingImages>0 and 'Resolving new image assets.'or 'Reusing existing image mappings.')
+  if Assets then Assets.upload(document,plugin,token,imageProgress,Importer)end
+  progress(3,0,'Creating native UI and retaining compatible existing objects.');latest=Importer.prepare(document,target,table.clone(options))
+  checkTargets()
+  local imported=Importer.apply(latest,function(done,total)progress(3,total>0 and done/total or nil,string.format('%d of %d objects processed.',done,total))end)
+  progress(4,1,'The Studio undo operation is complete.');lastImported=imported;clearVerification();Selection:Set({imported})
+  local s,q=latest.stats,latest.quality
+  successTitle.Text=document.design.name;successTarget.Text=target:GetFullName()
+  successSummary.Text=string.format('%d added · %d updated · %d unchanged · %d images assigned',s.added,s.updated,s.unchanged,q.images)
+  resultMetrics.added.Text=tostring(s.added);resultMetrics.updated.Text=tostring(s.updated);resultMetrics.images.Text=tostring(q.images);resultMetrics.conflicts.Text=tostring(s.conflicts)
+  completionEdits.Text=string.format('%d local property overrides were preserved. Explicit locks remain protected.',s.conflicts)
+  previewPlan=nil;options.allowClassChanges=false;showTab('Complete');show('Check object properties and layout next.');return imported
  end
  local function selectFinding(finding)
-  local i=finding and finding.instance
-  if i and i.Parent then Selection:Set({i});show('Selected '..i:GetFullName())else show('The object is no longer available. Verify again.',true)end
+  local i=finding and finding.instance;if i and i.Parent then Selection:Set({i});show('Selected '..i:GetFullName())else show('The object is no longer available. Verify again.',true)end
  end
  verifyClick=function()
-  assert(document,'Receive the same design from Penpot or open its bundle before verifying.')
-  show('Checking imported objects…');clearVerification()
-  local key=document.source.fileId..'/'..document.source.rootId
-  local selected=Selection:Get()[1];local auditTarget
+  assert(document,'Receive the same design from Penpot or open its bundle before verifying.');clearVerification();showTab('Verify');verifySummary.Text='Checking objects, properties, fonts and layout…';task.wait()
+  local key=document.source.fileId..'/'..document.source.rootId;local selected=Selection:Get()[1];local auditTarget
   while selected do if selected:GetAttribute('P2R_Design')==key then auditTarget=selected;break end;selected=selected.Parent end
-  if not auditTarget then auditTarget=lastImported and lastImported.Parent and lastImported or target end
-  local report=Importer.verify(document,auditTarget,table.clone(options));lastVerification=report
-  verifySummary.Text=string.format('%d issues · %d warnings · %d notes\n%d checks. Visual review is still needed.',report.errors,report.warnings,report.notes,report.checks)
-  style(verifySummary,{TextColor3=(report.errors>0 or report.warnings>0)and'amber'or'green'})
-  local colors={error=C.amber,warning=C.amber,note=C.muted}
-  for ix,finding in report.issues do
-   if ix>150 then break end
-   local row=card(verifyList,'Finding',12,8);row.LayoutOrder=ix
-   local pick=order(button(row,string.upper(finding.level)..' · '..finding.name,0,44,false),1);pick.Name='Finding title';style(pick,{TextColor3=finding.level=='note'and'muted'or'amber'})
-   local detail=order(paragraph(row,finding.message,12,'muted'),2);detail.Name='Finding detail'
-   table.insert(layoutHooks,function(width)if pick.Parent then pick.Size=UDim2.new(1,0,0,math.max(44,TextService:GetTextSize(pick.Text,genericButtons[pick].label.TextSize,Enum.Font.BuilderSans,Vector2.new(math.max(40,width-40),100000)).Y+12))end end)
-   pick.MouseButton1Click:Connect(function()selectFinding(finding)end)
+  auditTarget=auditTarget or(lastImported and lastImported.Parent and lastImported)or target
+  local report=Importer.verify(document,auditTarget,table.clone(options));lastVerification=report;reportButton.Visible=revision~=nil
+  local function count(n,word)return tostring(n)..' '..word..(n==1 and '' or 's')end
+  verifySummary.Text=table.concat({count(report.errors,'issue'),count(report.warnings,'warning'),count(report.notes,'note'),count(report.checks,'check')},' · ')
+  verifyList.Visible=true
+  local function findingRow(ix,title,message,selectable)
+   local row=findings[ix]
+   if not row then
+    row=order(model:card(verifyList),ix);findings[ix]=row
+    local pick=order(button(row,'Finding',false,true),1)
+    pick.AutomaticSize=Enum.AutomaticSize.Y;pick.Size=UDim2.new(1,0,0,layout.findingHeading)
+    pick.TextXAlignment=Enum.TextXAlignment.Left;pick.FontFace=semibold;pick.TextSize=14
+    pick:SetAttribute('TextRole','text');model:style(pick,{TextColor3='text'})
+    order(wrapped(row,''),2).Name='Description'
+    model:connect(pick.MouseButton1Click,function()
+     if not busy then selectFinding(lastVerification and lastVerification.issues[ix])end
+    end)
+   end
+   local pad=row:FindFirstChildOfClass('UIPadding')
+   local inset=UDim.new(0,selectable and layout.inset or 8)
+   pad.PaddingTop=inset;pad.PaddingBottom=inset
+   row.Description.TextYAlignment=selectable and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center
+   row.Visible=true;row.Finding.Visible=selectable;row.Finding.Text=title;row.Description.Text=message
   end
-  if #report.issues>150 or report.omitted>0 then
-   order(paragraph(verifyList,'Showing the first 150 findings. Resolve these and verify again for remaining findings.',12,'muted'),151)
+  if #report.issues==0 then findingRow(1,'','No object-property findings. Visual review is still needed.',false)end
+  for ix,finding in report.issues do if ix>150 then break end
+   local level=({error='Issue',warning='Warning',note='Note'})[finding.level] or finding.level
+   findingRow(ix,level..' · '..finding.name..(finding.instance and ' ↗' or ''),finding.message,true)
   end
-  showTab('Verify');layoutFindings();show('Verification finished. Click a finding to select its object. Nothing was modified.')
-  return report
+  if #report.issues>150 or report.omitted>0 then findingRow(math.min(#report.issues,150)+1,'','Some findings were omitted. Resolve these and verify again.',false)end
+  show('Verification is read-only. Visual review is still needed.');return report
  end
- verifyButton.MouseButton1Click:Connect(function()guard(verifyClick)end)
- receive.MouseButton1Click:Connect(function()guard(function()
-  assert(Assets,'Assets module is missing');show('Connecting to this PC. Allow 127.0.0.1 if Roblox asks.');token=Assets.connect();setConnection('Connected','green')
-  local response=Http:RequestAsync({Url='http://127.0.0.1:43129/document',Method='GET',Headers={Authorization='Bearer '..token}})
-  assert(response.Success,'Send a design from the Penpot companion first.');loadDocument(response.Body)
- end)end)
- open.MouseButton1Click:Connect(function()guard(function()local file=game:GetService('StudioService'):PromptImportFileAsync({'json'});if file then local data=file:GetBinaryContents();assert(#data<=64000000,'Bundle exceeds 64 MB');loadDocument(data)end end)end)
- targetButton.MouseButton1Click:Connect(function()guard(function()local selected=Selection:Get()[1];assert(not selected or selected==game.StarterGui or selected:IsA('ScreenGui')or selected:IsA('GuiObject'),'Select StarterGui, a ScreenGui, or a UI container.');target=selected or game.StarterGui;targetLabel.Text=target:GetFullName();previewPlan=nil end)end)
- local function editJSON()json.Text=document and Http:JSONEncode(document)or '';overlay.Visible=true end
- paste.MouseButton1Click:Connect(editJSON);advanced.MouseButton1Click:Connect(editJSON)
- saveJSON.MouseButton1Click:Connect(function()guard(function()loadDocument(json.Text);overlay.Visible=false end)end)
- for _,action in primaryByPage do action.MouseButton1Click:Connect(function()guard(function()if currentTab=='Review'and previewPlan then applyClick()else previewClick()end end)end)end
-
-
- settingsAdvanced.MouseButton1Click:Connect(function()if not busy then json.Text=document and Http:JSONEncode(document)or'';overlay.Visible=true end end)
- backToImport.MouseButton1Click:Connect(function()if not busy then showTab('Design')end end)
- completeVerify.MouseButton1Click:Connect(function()guard(verifyClick)end)
- local customNames={Review=true,Verify=true,Options=true,Setup=true,Templates=true}
- local function layout()
-  if destroyed or not root.Parent then return end
-  model:layout();backdrop.BackgroundColor3=C.sidebar
-  if customNames[currentTab]then body.CanvasSize=UDim2.fromOffset(488,math.ceil(pages[currentTab].Position.Y.Offset+pages[currentTab].AbsoluteSize.Y+24))else body.CanvasSize=UDim2.fromOffset(488,820)end
-  for _,hook in layoutHooks do hook(440)end
+ checkConnection=function()
+  setConnection('Checking…');helperState.Text='Checking the local helper…';task.wait()
+  local ok,value=pcall(function()return Assets.connect()end)
+  if not ok then
+   token=nil;setConnection('Not connected','amber');if model.inboxCount then model.inboxCount(nil)end
+   helperState.Text='Start the helper and check Studio’s HTTP permission.'
+   uploadBadge.Text='Optional';uploadInfo.Text='Connect the helper to check image uploads.'
+   return false
+  end
+  token=value;setConnection('Connected','green')
+  -- extra start
+  if model.inboxCount and Assets.inbox then
+   local fetched,result=pcall(Assets.inbox,token,'')
+   model.inboxCount(fetched and result and result.items and #result.items or nil)
+  end
+  -- extra end
+  helperState.Text='127.0.0.1 · This computer'
+  local checked,status=pcall(Assets.status,token)
+  local ready=checked and status and status.configured
+  uploadBadge.Text=ready and 'Ready' or 'Optional'
+  uploadInfo.Text=ready and 'Image uploads are enabled for this helper session.' or checked and 'Configure uploads only when new image assets need a key.' or 'Upload status unavailable. Design transfer is connected.'
+  pcall(function()plugin:SetSetting('SetupSeen_v2',true)end);return true
  end
- local queued=false
- requestLayout=function()if queued or destroyed then return end;queued=true;task.defer(function()queued=false;layout()end)end
- root:GetPropertyChangedSignal('AbsoluteSize'):Connect(requestLayout)
- for name in customNames do pages[name]:GetPropertyChangedSignal('AbsoluteSize'):Connect(requestLayout)end
- local function paintAppearance()
-  darkButton.Text=theme=='dark'and'Dark ✓'or'Dark';lightButton.Text=theme=='light'and'Light ✓'or'Light';for _,paint in switchPainters do paint()end
+ local function openHelperPage(route)
+  local connected,session=pcall(Assets.connect)
+  if not connected then
+   showTab('Setup');checkConnection();setupHelp.Visible=true
+   show('Start the local helper to open this page.')
+   return
+  end
+  token=session
+  local response=Http:RequestAsync({Url='http://127.0.0.1:43129/'..route,Method='POST',Headers={Authorization='Bearer '..token}})
+  assert(response.Success,'Update and restart the helper to open this page.')
+  show(route=='open-github' and 'Opened GitHub.' or route=='open-download' and 'Opened the helper download page.' or route=='open-tools' and 'Send a board in your browser, then click Receive from Penpot.' or 'Opened helper setup in your browser.')
  end
- setTheme=function(value)
-  if not palettes[value]then return end;C=palettes[value];theme=value;model:theme(C)
-  for b,data in genericButtons do if b.Parent then data.paint()end end;paintAppearance();refreshAction();pcall(function()plugin:SetSetting('BridgeAppearance',value)end)
+ local function openSetup()openHelperPage('open-setup')end
+ local function bind(b,fn)model:connect(b.MouseButton1Click,function()guard(fn)end)end
+ bind(helperDownload,function()openHelperPage('open-download')end)
+ local function receiveDesign()
+  assert(Assets,'Assets module is missing')
+  show('Receiving design…')
+  token=Assets.connect();setConnection('Connected','green')
+  loadDocument(Assets.receive(token))
  end
- local function destroy()if destroyed then return end;destroyed=true;model:destroy();backdrop:Destroy();toolbar:Destroy();if not hostMode then widget:Destroy()end end
- toggle.Click:Connect(function()if hostMode then root.Visible=not root.Visible else widget.Enabled=not widget.Enabled end end)
- plugin.Unloading:Connect(destroy)
- paintAppearance();showTab(plugin:GetSetting('SetupSeen_v2')and'Design'or'Setup')
- controls.status=status;controls.primary=primary;controls.document=json;controls.helperState=helperState;controls.connection=connection;controls.verify=verifyButton;controls.verifySummary=verifySummary;controls.verifyList=verifyList;controls.receive=receive;controls.open=open;controls.paste=paste;controls.target=targetButton;controls.advanced=advanced;controls.dark=darkButton;controls.light=lightButton;controls.completeVerify=completeVerify;controls.backToImport=backToImport;controls.progressFill=progressFill;controls.progressValue=progressValue;controls.progressCaption=progressCaption;controls.results=resultMetrics;controls.optionButtons=optionControls
- return {setTheme=setTheme,getTheme=function()return theme end,widget=widget,root=root,destroy=destroy,loadDocument=loadDocument,checkConnection=checkConnection,
-  preview=function()guard(previewClick)end,verify=function()local report;guard(function()report=verifyClick()end);return report end,getVerification=function()return lastVerification end,selectFinding=function(index)selectFinding(lastVerification and lastVerification.issues[index])end,
-  apply=function()local imported;guard(function()imported=applyClick()end);return imported end,receive=function()token=Assets.connect();return token end,
-  controls=controls,navigate=showTab,getCurrentTab=function()return currentTab end,getOptions=function()return table.clone(options)end,getTarget=function()return target end,getDocument=function()return document end}
+ local function designAction()
+  if document then return previewClick()end
+  return receiveDesign()
+ end
+ inspect,clearPreview=require(script.Parent.Inspector)(model,reviewPage,Assets,bind,previewClick)
+ -- extra start
+ local toolsPage=page('Tools','Tools','Game UI')
+ local meter=page('Meter','Meter template','Create a reusable health or progress bar.')
+ local focus=page('Focus','Controller focus','Check panel navigation and restore focus.')
+ local preview=page('Viewport','3D preview','Fit a collectible to a viewport.')
+ require(script.Parent.GameTools).mount(model,meter,bind,button,label,focus,preview)
+ local experiments=page("Rendering","Advanced rendering","Only compatible layers are affected.")
+ local expCard=experiments
+ expCard.LayoutOrder=4
+ local switches={}
+ for _,v in {{"clip","Clip rounded cards"},{"labels","Live gradient counters"},{"outlines","Live gradient outlines"},{"spans","Flexible grid spans"},{"grow","Grow column labels"}}do
+  local key,name=v[1],v[2]
+  local b=button(experiments,name.." · Off")
+  switches[key]=b
+  bind(b,function()
+   local nextFlags=table.clone(flags);nextFlags[key]=not flags[key]
+   if original then
+    local nextDoc=Extra.adjust(original,nextFlags);Importer.validate(nextDoc)
+    document=nextDoc;clearVerification();invalidate()
+   end
+   flags=nextFlags;show("Options changed. Review again.")
+  end)
+ end
+ -- extra end
+ local inbox=model:stack(advancedFrame["More options"],"Board inbox",6);inbox.LayoutOrder=5
+ wrapped(inbox,"Saved .penpot file · Recommended")
+ bind(button(inbox,"Open in helper"),function()openHelperPage("open-tools")end)
+ -- archive start
+ local Archive=require(script.Parent.Archive)
+ local saved
+ wrapped(inbox,"Studio only · Experimental. Basic shapes and text only.")
+ local openArchive=button(inbox,"Try direct .penpot import")
+ local names=model:label(inbox,"",11,"muted");names.Visible=false
+ local numberBox=model:textbox(inbox,"Board number");numberBox.Visible=false
+ local startBox=model:textbox(inbox,"Optional starting screen name");startBox.Visible=false
+ local useBoard=button(inbox,"Load saved board");useBoard.Visible=false
+ bind(openArchive,function()
+  local file=game:GetService("StudioService"):PromptImportFileAsync({"penpot"})
+  if not file then return end
+  saved=nil;names.Visible=false;numberBox.Visible=false;useBoard.Visible=false;startBox.Visible=false
+  show("Reading saved boards…");saved=Archive.read(file:GetBinaryContents())
+  local lines={}
+  for ix,v in saved do table.insert(lines,ix.." · "..v.name.." · "..v.map[v.id].selrect.width.." × "..v.map[v.id].selrect.height)end
+  names.Text=table.concat(lines,"\n");names.Visible=true;numberBox.Text="1";numberBox.Visible=true;startBox.Text="";startBox.Visible=true;useBoard.Visible=true
+  show("Choose a board. Leave the starting screen blank for a static design.")
+ end)
+ bind(useBoard,function()
+  local board=assert(saved[tonumber(numberBox.Text)],"Enter a board number")
+  local start
+  if startBox.Text~="" then
+   for _,id in board.map[board.id].shapes or {}do
+    local s=board.map[id]
+    if s and s.type=="frame" and s.name==startBox.Text then assert(not start,"Ambiguous starting screen");start=id end
+   end
+   assert(start,"Choose a direct child screen by name")
+  end
+  loadDocument(Archive.convert(board,start))
+ end)
+ -- archive end
+ local list=model:label(inbox,"",11,"muted");list.Visible=false
+ local choice=model:textbox(inbox,"Board number");choice.Visible=false
+ local pick=button(inbox,"Receive selected revision");pick.Visible=false
+ local boards
+ local browse=button(inbox,"Browse board inbox")
+ local function browseInbox()
+  token=Assets.connect();boards=Assets.inbox(token,"").items
+  local lines={}
+  for ix,v in boards do table.insert(lines,ix.." · "..v.name.." · r"..v.revision)end
+  list.Text=#lines>0 and table.concat(lines,"\n") or "Inbox empty";list.Visible=true;choice.Visible=#lines>0;pick.Visible=choice.Visible
+  -- extra start
+  if model.boardList then model.boardList(boards,function(ix)
+   local v=boards[ix];local path="/"..v.session.."/"..v.revision
+   loadDocument(Assets.inbox(token,path));revision=path;show("Received revision "..v.revision)
+  end)end
+  -- extra end
+ end
+ bind(browse,browseInbox)
+ bind(pick,function()
+  local v=assert(boards[tonumber(choice.Text)],"Enter a board number")
+  local path="/"..v.session.."/"..v.revision
+  loadDocument(Assets.inbox(token,path));revision=path;show("Received revision "..v.revision)
+ end)
+ reportButton=button(verifyPage,"Send findings to Penpot")
+ reportButton.LayoutOrder=60;reportButton.Visible=false
+ bind(reportButton,function()
+  assert(lastVerification and revision,"Receive a board from the inbox and verify first")
+  local issues={}
+  for _,v in lastVerification.issues do
+   local id=v.instance and v.instance:GetAttribute("P2R_Id")
+   if id and #issues<100 then table.insert(issues,{id=id:match("^(.-)::") or id,code=v.code})end
+  end
+  Assets.inbox(token,revision.."/report",{issues=issues});show("Refresh the Penpot inbox to view findings.")
+ end)
+ bind(receive,receiveDesign)
+ bind(open,function()local file=game:GetService('StudioService'):PromptImportFileAsync({'json'});if file then local data=file:GetBinaryContents();assert(#data<=64000000,'Bundle exceeds 64 MB');loadDocument(data)end end)
+ bind(useJSON,function()loadDocument(json.Text)end)
+ bind(targetButton,function()local selected=Selection:Get()[1];assert(not selected or selected==game.StarterGui or selected:IsA('ScreenGui')or Extra and selected:IsA('SurfaceGui')or selected:IsA('GuiObject'),'Select StarterGui, a ScreenGui, or a UI container.');target=selected or game.StarterGui;targetLabel.Text=target:GetFullName();invalidate();show(document and 'Destination changed. Review again.' or 'Destination selected.')end)
+ bind(designPrimary,designAction);bind(reviewPrimary,applyClick);bind(verifyButton,verifyClick);bind(completeVerify,verifyClick)
+ local function retryUpload()
+  if unknownUpload then return end
+  local previous=failedPlan
+  previewClick()
+  -- A retry may only resume the reviewed upload, never silently accept a changed plan.
+  if not previous or unknownUpload or previewPlan.stats.classChanges>0 then return end
+  if previous.target~=target or previous.document~=document then return end
+  for key,value in previewPlan.stats do if previous.stats[key]~=value then return end end
+  progress(2,0,'Retrying unresolved images.')
+  if token then token=Assets.connect()end
+  Assets.upload(document,plugin,token,imageProgress,Importer)
+  failedPlan=nil;showTab('Design');previewClick()
+  show('Image mappings updated. Review before importing.')
+ end
+ bind(retryReview,retryUpload);bind(checkHelper,checkConnection);bind(setupButton,openSetup);bind(failureSetup,function()showTab('Setup');checkConnection()end)
+ local function saveTemplate()
+  local key=templateKey.Text;local before=Importer.getTemplates()[key];Importer.mapTemplate(key,Selection:Get()[1]);invalidate();refreshTemplates();mappingsArea.Visible=true;remapNotice.Visible=before~=nil;templateStatus.Text=before and 'Mapping revision updated. Existing clones are unchanged.'or 'Template mapping saved.';mapTemplate.Text='Update template mapping'
+ end
+ bind(mapTemplate,saveTemplate)
+ local fields,fieldCard=model:disclosure(templatesPage,"Mark a template field");fieldCard.LayoutOrder=4
+ label(fields,"Select a plain TextLabel or ImageLabel in your template. Choose its matching Penpot field.",11,"muted")
+ for _,name in {"Title","Price","Icon","Clear field"}do
+  bind(button(fields,name),function()
+   local i=Selection:Get()[1]
+   assert(i and (name=="Clear field" and i:GetAttribute("BridgeSlot") or name=="Icon" and i:IsA("ImageLabel") or (name=="Title" or name=="Price") and i:IsA("TextLabel") and not i.RichText),"Select the matching template label")
+   local history=game:GetService("ChangeHistoryService")
+   local id=assert(history:TryBeginRecording("BridgeSlot","Mark template field"))
+   if name=="Clear field" then i:SetAttribute("BridgeSlot",nil)else i:SetAttribute("BridgeSlot",name)end
+   history:FinishRecording(id,Enum.FinishRecordingOperation.Commit);invalidate();show("Template field updated")
+  end)
+ end
+ model:connect(templateKey:GetPropertyChangedSignal('Text'),function()
+  local mapped=Importer.getTemplates()[templateKey.Text]
+  mapTemplate.Text=mapped and 'Update template mapping'or 'Map selected component'
+  remapNotice.Visible=false
+  if mapped then templateStatus.Text='Mapped revision '..tostring(mapped.revision):sub(1,8)..'. Map again to capture the selected component.' else selectionHint()end
+ end)
+ for _,b in {backReview,backToImport}do model:connect(b.MouseButton1Click,function()if not busy then showTab('Design')end end)end
+ bind(failureBack,function()if unknownUpload then showTab('Design')else previewClick()end end)
+ -- extra start
+ local panel=require(script.Parent.Hierarchy)
+ panel(model,{refreshInbox=function()guard(browseInbox)end,page=page,nav=nav,show=showTab,bind=bind,go=function(name)
+  if busy then return end
+  if name=='Review' then
+   if not document then showTab('NoReview');return end
+   if unknownUpload then showTab('Failure');return end
+   guard(previewClick)
+  elseif name=='Verify' and not document then showTab('NoVerify')
+  else showTab(name)end
+ end,selection=Selection,selectedTarget=function()return target end,
+ chooseTarget=function(selected)
+  assert(selected and selected:IsDescendantOf(game) and (selected:IsA('ScreenGui') or selected:IsA('SurfaceGui') or selected:IsA('GuiObject')),'Select a ScreenGui, SurfaceGui or UI object in Explorer.')
+  target=selected;targetLabel.Text=target:GetFullName();invalidate();showTab('Design')
+ end,
+ archive=openArchive,applyJSON=useJSON,templateKey=templateKey,mapped=mappingsArea,
+ mapping=mapTemplate,remap=remapNotice,verifyIntro=verifyIntro,verifyButton=verifyButton,
+ front=front,review=review,options=options,switches=switches,controls=controls,invalidate=invalidate,
+ inbox=inbox,browse=browse,pick=pick,list=list,choice=choice,openHelper=openHelperPage,
+ helper=helperCard,check=checkHelper,badge=helperBadge,upload=uploadCard,uploadBadge=uploadBadge,setup=setupButton,
+ download=helperDownload,help=setupHelpFrame,fields=fieldCard,template=templateCard,
+ starter=function()target=game.StarterGui;targetLabel.Text='StarterGui';invalidate();showTab('Design')end})
+ -- extra end
+ local navDefinitions={{'Design','Import','↓','compactDownload'},{'Verify','Verify','✓','compactScan'},{'Templates','Templates','▦','compactComponent'},{'Setup','Connection','⌁','compactPlug'}}
+ if not model.arrange then for index,d in navDefinitions do
+  local b=button(model.rail,d[3],false,true);b.Name=d[2];b.Size=UDim2.fromOffset(37,37);b.Position=index==4 and UDim2.new(0,8,1,-98)or UDim2.fromOffset(8,14+(index-1)*47);nav[d[1]]=b
+  local icon=model:icon(b,d[4],22);if icon then b.Text=''end
+  local marker=model:new('Frame',b,{Name='Active indicator',Position=UDim2.new(0,-8,.5,-9),Size=UDim2.fromOffset(2,18),BorderSizePixel=0,Visible=false});model:style(marker,{BackgroundColor3='text'});model:round(marker,2)
+  model:connect(b.MouseButton1Click,function()if not busy then showTab(d[1])end end)
+ end
+ end
+ local themeButton=button(model.rail,'☀',false,true);themeButton.Name='Switch appearance';themeButton.Position=UDim2.new(0,8,1,-51);themeButton.Size=UDim2.fromOffset(37,37)
+ local sun=model:icon(themeButton,'compactSun',22);local moon=model:icon(themeButton,'compactMoon',18);if sun and moon then themeButton.Text='';sun.Visible=theme=='dark';moon.Visible=theme=='light'end
+ setTheme=function(value)if not palettes[value]then return end;theme=value;model:theme(palettes[value]);if sun and moon then sun.Visible=value=='dark';moon.Visible=value=='light'else themeButton.Text=value=='dark'and'☀'or'☾'end;pcall(function()plugin:SetSetting('BridgeAppearance',value)end);refreshAction()end
+ model:connect(themeButton.MouseButton1Click,function()if not busy then setTheme(theme=='dark'and'light'or'dark')end end)
+ model:connect(model.footer.MouseButton1Click,function()if not busy then showTab('Setup')end end)
+ local function destroy()if destroyed then return end;destroyed=true;clearPreview();stopCaptions();model:destroy();toolbar:Destroy();if not hostMode then widget:Destroy()end end
+ model:connect(toggle.Click,function()if hostMode then root.Visible=not root.Visible else widget.Enabled=not widget.Enabled end end);model:connect(plugin.Unloading,destroy)
+ controls.document=json;controls.helperState=helperState;controls.connection=model.footer;controls.verify=verifyButton;controls.verifySummary=verifySummary;controls.verifyList=verifyList;controls.receive=receive;controls.open=open;controls.target=targetButton;controls.advanced=advancedFrame;controls.theme=themeButton;controls.completeVerify=completeVerify;controls.backToImport=backToImport;controls.progressFill=progressFill;controls.progressValue=progressValue;controls.progressCaption=progressCaption;controls.results=resultMetrics;controls.replacement=replacementCard
+ setConnection('Not checked');showTab('Design');statuses.Design.Text='Receive the latest design sent from Penpot.'
+ Front.style(model,{
+  primaryButtons={verifyButton,completeVerify,mapTemplate,retryReview},
+  workflowCards={verifyIntro,templateCard,helperCard,uploadCard,completionCard},
+  workflowLabels={progressCaption,successTitle},
+  externalButtons={setupButton,failureSetup,helperDownload},
+ })
+ return {widget=widget,root=root,retry=function()return guard(retryUpload)end,mapTemplate=function()return guard(saveTemplate)end,destroy=destroy,controls=controls,loadDocument=loadDocument,checkConnection=checkConnection,setTheme=setTheme,getTheme=function()return theme end,navigate=showTab,getCurrentTab=function()return currentTab end,getOptions=function()return table.clone(options)end,getTarget=function()return target end,getDocument=function()return document end,getVerification=function()return lastVerification end,selectChange=selectChange,selectFinding=function(index)selectFinding(lastVerification and lastVerification.issues[index])end,preview=function()return guard(previewClick)end,apply=function()return guard(applyClick)end,verify=function()return guard(verifyClick)end,receive=function()return guard(receiveDesign)end,designAction=function()return guard(designAction)end}
 end

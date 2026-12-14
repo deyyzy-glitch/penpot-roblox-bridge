@@ -14,7 +14,7 @@ In **Layers**, clear button names such as `UpgradeButton`, `Buy_btn` and `BtnBuy
 - **Layout only** omits the layer's own appearance and retains child content. **Skip subtree** omits the layer and descendants; previous imported instances are hidden and retained even with Hide removed disabled.
 - **Reusable template** replaces the source subtree with a clone of a mapped Roblox GuiObject. It takes placement, size, visibility, rotation and ordering from the design; appearance, children and scripts come from the template.
 
-An optional gameplay reference such as `UpgradeButton` generates **Penpot References** under the imported wrapper. Alternatively enable **Settings → Gameplay references** for source-ID lookup without named aliases. Use a LocalScript in your game:
+An optional gameplay reference such as `UpgradeButton` generates **Penpot References** under the imported wrapper. Alternatively enable **Import → Import settings → Gameplay references** for source-ID lookup without named aliases. Use a LocalScript in your game:
 
 ```luau
 local wrapper = script.Parent
@@ -28,11 +28,11 @@ end)
 
 References use source IDs and survive renames and moves inside the wrapper. Rebind after an approved class/template replacement to obtain the new instance. Missing or duplicate identities produce explicit results/errors; this module does not write gameplay logic.
 
-In Studio, select your existing template GuiObject in Explorer, open **Templates**, enter a key such as `PrimaryButton`, and click **Map selected component**. Use the same key in Penpot. Mappings are stored in this place's ServerStorage registry, not on GitHub or in your helper. Clones preserve your template children and scripts and remove copied importer ownership attributes. Only use templates whose scripts you intend to run in the finished game. Mapping again refreshes its revision; existing clones are replaced only after reviewing and enabling **Allow object replacement**. Previous instances remain retained, with retired template scripts disabled to avoid duplicate execution. Ordinary reimports preserve clone identity and local edits.
+In Studio, select your existing template GuiObject in Explorer, open **Templates → Map a component**, enter a key such as `PrimaryButton`, and click **Map selected component**. Use the same key in Penpot. Mappings are stored in this place's ServerStorage registry, not on GitHub or in your helper. Clones preserve your template children and scripts and remove copied importer ownership attributes. Only use templates whose scripts you intend to run in the finished game. Mapping again refreshes its revision; existing clones are replaced only after reviewing and enabling **Allow object replacement**. Previous instances remain retained, with retired template scripts disabled to avoid duplicate execution. Ordinary reimports preserve clone identity and local edits.
 
 ## Verify import
 
-The Studio plugin's **Verify** page includes **Verify import**. Receive the same design or open its uploaded bundle first, select an imported container if there are several copies, then click Verify import. The received design stays available for the current plugin session; receive it again after restarting Studio. Verification compares that export, not unsent edits still in Penpot.
+The Studio plugin's **Verify** page includes **Run verification**. Receive the same design or open its uploaded bundle first, select an imported container if there are several copies, then run verification. The received design stays available for the current plugin session; receive it again after restarting Studio. Verification compares that export, not unsent edits still in Penpot.
 
 Findings check imported identities, classes, parenting, engine-normalized properties (including fonts and image references), visible text fitting, image loading, and new overlaps between previously separate siblings. Click a finding to select the affected object or the nearest available imported parent. Verification does not change or repair the imported UI. Local changes and locks are informational; missing image references remain errors. Declared font substitutions are notes, not proof of identical glyph appearance.
 
@@ -40,7 +40,7 @@ This is programmed verification and needs no AI account. It does not compare scr
 
 ## Native uniform grids
 
-**Settings → Native uniform grids** is off by default. Prepare the design using the updated Penpot companion so its native grid metadata is included, then enable this option in Studio and review the import. Compatible Penpot grids become `UIGridLayout` plus `UIPadding`, with fixed pixel cell sizes, gaps, row/column flow and spatial ordering. The toggle does not guess grids from arbitrary groups of rectangles. Re-exporting is unnecessary when toggling an already-received design that includes grid metadata.
+**Import → Import settings → Native uniform grids** is off by default. Prepare the design using the updated Penpot companion so its native grid metadata is included, then enable this option in Studio and review the import. Compatible Penpot grids become `UIGridLayout` plus `UIPadding`, with fixed pixel cell sizes, gaps, row/column flow and spatial ordering. The toggle does not guess grids from arbitrary groups of rectangles. Re-exporting is unnecessary when toggling an already-received design that includes grid metadata.
 
 Only equal-size, visible, unrotated, fixed-size cells in a contiguous top-left grid are eligible. Spans, empty intermediate cells, offsets, absolute children, dynamic sizing, margins, complex container effects and irregular placement keep measured positions, with an explanation in Review. Cell content can still contain text, icons and image surfaces. Native layout controls direct child sizes and positions, including slots added locally; it is an editing convenience rather than a promise of better visual fidelity. Narrower containers can wrap cells differently.
 

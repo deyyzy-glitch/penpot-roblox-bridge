@@ -14,8 +14,45 @@ function Assets.connect()
  assert(ok and response.Success,'Cannot reach the local helper. Open Setup for startup and connection instructions.')
  return Http:JSONDecode(response.Body).token
 end
+function Assets.receive(token)
+ local response=Http:RequestAsync({Url=endpoint..'/document',Method='GET',Headers={Authorization='Bearer '..token}})
+ assert(response.StatusCode~=404,'Send a design from the Penpot companion first.')
+ assert(response.Success,'Could not receive the design. Check the local connection and try again.')
+ return response.Body
+end
 function Assets.status(token)
  return Http:JSONDecode(request(token,'/upload-status'))
+end
+function Assets.pixels(document,asset,token)
+ assert(asset.contentHash and #asset.contentHash==64 and asset.contentHash:match("^%x+$"),"Missing image hash")
+  local payload=(document.assetPayloads or {})[asset.contentHash]
+  local pixels
+  if payload then
+   assert(type(payload.pixels)=='string' and #payload.pixels<=5600000,'Invalid embedded image')
+   pixels=game:GetService('EncodingService'):Base64Decode(buffer.fromstring(payload.pixels))
+  else
+   assert(token,'Connect to the companion to receive image pixels')
+   payload=Http:JSONDecode(request(token,'/assets/'..asset.contentHash))
+   pixels=buffer.fromstring(request(token,'/assets/'..asset.contentHash..'/pixels'))
+  end
+  local w,h=payload.width,payload.height
+  assert(type(w)=='number' and type(h)=='number' and w%1==0 and h%1==0 and w>=1 and h>=1 and w<=1024 and h<=1024 and buffer.len(pixels)==w*h*4,'Invalid image dimensions or pixel data')
+ return w,h,pixels
+end
+function Assets.atlas(token,entries,commit)
+ local r=Http:RequestAsync({Url=endpoint.."/atlas",Method="POST",Headers={Authorization="Bearer "..token,["Content-Type"]="application/json"},Body=Http:JSONEncode({entries=entries,commit=commit})})
+ local data=Http:JSONDecode(r.Body);assert(r.Success,data.error);return data
+end
+function Assets.inbox(token,path,body)
+ if not body then return Http:JSONDecode(request(token,"/inbox"..path))end
+ local r=Http:RequestAsync({Url=endpoint.."/inbox"..path,Method="POST",Headers={Authorization="Bearer "..token,["Content-Type"]="application/json"},Body=Http:JSONEncode(body)})
+ assert(r.Success,"Revision expired or report rejected");return true
+end
+local manual=setmetatable({},{__mode="k"})
+function Assets.override(d,key,id)
+ assert(not id or id:match("^rbxassetid://[1-9]%d*$"),"Enter a Roblox asset ID")
+ manual[d]=manual[d] or {base=table.clone(d.assetMap or {}),ids={}}
+ local m=manual[d];m.ids[key]=id;d.assetMap[key]=id or m.base[key]
 end
 function Assets.pending(document,plugin,Importer)
  local owner=(game.CreatorType==Enum.CreatorType.Group and game.CreatorId>0) and 'group:'..game.CreatorId or 'user:'..game:GetService('StudioService'):GetUserId()
@@ -25,6 +62,8 @@ function Assets.pending(document,plugin,Importer)
  local needed=Importer and Importer.assetFilter(document)
  for _,asset in ipairs(document.assets or {}) do
   if needed and not needed(asset) then continue end
+  local id=manual[document] and manual[document].ids[asset.key]
+  if id then document.assetMap[asset.key]=id;continue end
   if asset.contentHash then
    local id=registry[owner..':'..asset.contentHash]
    if id then document.assetMap[asset.key]=id end
@@ -42,18 +81,7 @@ function Assets.upload(document,plugin,token,onProgress,Importer)
  for index,asset in ipairs(pending) do
   assert(type(asset.contentHash)=='string' and asset.contentHash:match('^%x+$') and #asset.contentHash==64,'This older JSON has no embedded image data. Send the selection again from the updated Penpot companion.')
   if onProgress then onProgress(index,#pending,asset.name) end
-  local payload=(document.assetPayloads or {})[asset.contentHash]
-  local pixels
-  if payload then
-   assert(type(payload.pixels)=='string' and #payload.pixels<=5600000,'Invalid embedded image')
-   pixels=game:GetService('EncodingService'):Base64Decode(buffer.fromstring(payload.pixels))
-  else
-   assert(token,'Connect to the companion to receive image pixels')
-   payload=Http:JSONDecode(request(token,'/assets/'..asset.contentHash))
-   pixels=buffer.fromstring(request(token,'/assets/'..asset.contentHash..'/pixels'))
-  end
-  local w,h=payload.width,payload.height
-  assert(type(w)=='number' and type(h)=='number' and w%1==0 and h%1==0 and w>=1 and h>=1 and w<=1024 and h<=1024 and buffer.len(pixels)==w*h*4,'Invalid image dimensions or pixel data')
+  local w,h,pixels=Assets.pixels(document,asset,token)
   local ok,result,id=false,'Native upload unavailable',nil
   if not nativeUnavailable then
    local image=AssetService:CreateEditableImage({Size=Vector2.new(w,h)})

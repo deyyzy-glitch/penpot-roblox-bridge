@@ -7,6 +7,12 @@ local References=require(script.Parent.References)
 local Templates=require(script.Parent.Templates)
 local Gradient=require(script.Parent.Gradient)
 local Importer = {}
+Importer.cloneTemplate=Templates.clone
+-- extra start
+local Extra=require(script.Parent.Extras)
+-- extra end
+local scan=require(script.Parent.Overlap)
+Importer.scan=scan
 Importer.getTemplates=Templates.read
 Importer.mapTemplate=Templates.register
 local measurementCache={}
@@ -24,10 +30,16 @@ end
 function Importer.assetNeeded(d,asset)
  return Importer.assetFilter(d)(asset)
 end
+local function roundedLayout(n)
+ return n and n.smooth and n.layout and n.layout.native
+end
 function Importer.assetFilter(d)
  local nodes={};local function walk(n)nodes[n.id]=n;for _,c in ipairs(n.children)do walk(c)end end;walk(d.design)
  local capabilities=Importer.capabilities()
- return function(asset)return not asset.fallback or not nodes[asset.shapeId] or not nativeVisual(nodes[asset.shapeId],capabilities)end
+ return function(asset)
+  local node=nodes[asset.shapeId]
+  if roundedLayout(node) and node.smooth.key==asset.key then return false end
+  return not asset.fallback or not nodes[asset.shapeId] or not nativeVisual(nodes[asset.shapeId],capabilities)end
 end
 local function color(s)
  assert(type(s)=='string' and s:match('^#%x%x%x%x%x%x$'), 'Expected #RRGGBB color')
@@ -52,8 +64,19 @@ local function locked(i,p)
  end
  return false
 end
+local function slot(root,name)
+ local found
+ for _,i in root:GetDescendants()do
+  if i:GetAttribute("BridgeSlot")==name then
+   assert(not found,"Duplicate template field "..name)
+   found=i
+  end
+ end
+ assert(found and (name=="Icon" and found:IsA("ImageLabel") or name~="Icon" and found:IsA("TextLabel") and not found.RichText),"Mark one plain TextLabel or Icon ImageLabel with BridgeSlot = "..name)
+ return found
+end
 function Importer.validate(d)
- assert(type(d)=='table' and d.format=='penpot-roblox' and table.find({1,2,3,4,5,6},d.version),'Unsupported document format/version. Update the Studio plugin for newer exports.')
+ assert(type(d)=='table' and d.format=='penpot-roblox' and (table.find({1,2,3,4,5,6},d.version) or Extra and d.version==7 and type(d.tabs)=="table"),'Unsupported document format/version. Update the Studio plugin for newer exports.')
  assert(type(d.source)=='table','Missing source')
  for _,k in {'fileId','pageId','rootId'} do assert(type(d.source[k])=='string' and #d.source[k]>0 and #d.source[k]<200,'Invalid source '..k) end
  assert(type(d.design)=='table' and d.design.id==d.source.rootId,'Root identity mismatch')
@@ -72,11 +95,34 @@ function Importer.validate(d)
  local ids,count,panels,actions,aliases={},0,{},{},{}
  if d.excludedIds then assert(d.version>=5 and type(d.excludedIds)=='table'and #d.excludedIds<=5000,'Invalid excluded IDs');for _,id in d.excludedIds do assert(type(id)=='string'and #id>0 and #id<200 and not id:find('::',1,true),'Invalid excluded ID')end end
  local types={board=true,group=true,rectangle=true,text=true,ellipse=true,path=true,boolean=true,['svg-raw']=true,image=true}
+ local atlasRects={}
  local function walk(n,depth)
   count+=1; assert(count<=5000 and depth<=64,'Document exceeds shape/depth limit')
   assert(type(n)=='table' and type(n.id)=='string' and #n.id>0 and #n.id<200 and not n.id:find('::',1,true) and not ids[n.id],'Duplicate/invalid ID')
   ids[n.id]=true; assert(types[n.type],'Unsupported shape type: '..tostring(n.type))
   if n.importMode then assert(d.version>=5 and table.find({'native','image','layout','template'},n.importMode),'Invalid layer import mode')end
+  if n.fields then
+   assert(n.importMode=="template" and type(n.fields)=="table" and #n.fields<=3,"Invalid fields")
+   local seen={}
+   for _,v in ipairs(n.fields)do
+    assert(not seen[v.name] and ((v.name=="Title" or v.name=="Price") and type(v.value)=="string" and #v.value<8192 or v.name=="Icon" and type(v.key)=="string" and #v.key<512),"Invalid template field")
+    seen[v.name]=true
+   end
+  end
+  if n.states then
+   assert(n.button and not n.assetKey and not n.visualSuppressed and not (n.tokens and n.tokens.fill),"Invalid state target")
+   for _,k in {"Default","Hover","Pressed"}do color(n.states[k])end
+  end
+  if n.atlas then
+   local a=n.atlas;assert(n.assetKey and not n.slice and not n.glow and not n.sampling and #a==6,"Invalid atlas layer")
+   for _,v in a do number(v,1,1024,"atlas");assert(v%1==0)end
+   assert(a[1]+a[3]<=a[5] and a[2]+a[4]<=a[6],"Atlas bounds")
+   local key=(d.assetMap or {})[n.assetKey] or "pending"
+   atlasRects[key]=atlasRects[key] or {}
+   for _,b in atlasRects[key] do assert(a[1]>=b[1]+b[3] or b[1]>=a[1]+a[3] or a[2]>=b[2]+b[4] or b[2]>=a[2]+a[4],"Overlapping atlas icons")end
+   table.insert(atlasRects[key],a)
+  end
+  if n.sampling then assert(n.type=="image" and n.assetKey and not n.slice and table.find({"Crop","Fit","Tile","Stretch"},n.sampling.mode),"Invalid sampling")end
   if n.ref then assert(d.version>=5 and type(n.ref)=='string'and #n.ref<=64 and n.ref:match('^[A-Za-z_][A-Za-z0-9_]*$')and not aliases[n.ref],'Invalid/duplicate gameplay reference');aliases[n.ref]=true end
   if n.importMode=='template'then assert(type(n.template)=='string'and #n.template<=64 and n.template:match('^[A-Za-z_][A-Za-z0-9_]*$')and #n.children==0,'Invalid template layer')end
   assert(type(n.name)=='string' and #n.name<=1000,'Invalid shape name')
@@ -116,6 +162,11 @@ function Importer.validate(d)
    if b.panel~='' then assert(not panels[b.panel],'Duplicate panel name');panels[b.panel]=true end
    if b.action~='' then assert(n.button,'Panel action must be a button');table.insert(actions,b.target) end
    assert(not n.initiallyClosed or b.panel~='','Closed state requires a panel')
+  end
+  if n.trim then
+   assert(n.assetKey and n.rasterBounds and not(n.slice or n.glow or n.atlas or n.sampling or n.alternate) and n.rotation==0 and #n.trim==6,"Invalid trim")
+   for k,v in n.trim do number(v,if k<3 then 0 else 1,1024,"trim");assert(v%1==0)end
+   for j=1,2 do assert(n.trim[j]+n.trim[j+2]<=n.trim[j+4])end
   end
   if n.rasterBounds then for _,k in {'x','y'} do number(n.rasterBounds[k],-1000000,1000000,'raster '..k) end;for _,k in {'width','height'} do number(n.rasterBounds[k],0,1000000,'raster '..k) end end
   for _,f in ipairs(n.fills or {}) do
@@ -225,7 +276,7 @@ local function uniformGrid(n)
  end
  return {width=width,height=height,maxCells=maxCells,order=order}
 end
-local function descriptors(d,options)
+local function descriptors(d,options,target,wrapper)
  local result,warnings={},table.clone(d.warnings or {})
  local capabilities=options.capabilities or Importer.capabilities()
  local quality={native=0,images=0,covered=0,smoothed=0,fonts=0,layouts=0,items={}}
@@ -245,29 +296,35 @@ local function descriptors(d,options)
  end
  local z=0
  local hasActions=false
+ local screens,start,routes={},nil,{}
+ for _,n in d.design.children do
+  if n.type=="board" then screens[n.id]=n end
+  if n.start then assert(not start and screens[n.id],"Choose one starting board");start=n.id end
+ end
+ local function route(n,screen)
+  if screens[n.id]then screen=n.id end
+  if n.route then
+   assert(n.button and screen and start and (n.route=="@back" or screens[n.route]) and not (n.behavior and n.behavior.action~=""),"Navigation needs a starting screen and valid destination")
+   routes[screen]=true;if n.route~="@back" then routes[n.route]=true end
+   routes[start]=true;warn(n,"Click → "..(n.route=="@back" and "Back" or screens[n.route].name.." ("..n.route..")"))
+  end
+  for _,c in n.children do route(c,screen)end
+ end
+ route(d.design)
  local function walk(n,parent,parentNode,inheritedOpacity)
+  if roundedLayout(n)then
+   warn(n,'Using ordinary rounded corners to keep the background out of the layout.')
+   n=table.clone(n);n.smooth=nil
+  end
   z+=2
   local nativeGroup=n.nativeGroup==true
   local scroll=n.scroll==true and d.options and d.options.behaviors==true
-  if n.importMode=='template'then
-   local template,revision=Templates.resolve(options,n.template)
-   local props={Name=n.name,Position=preciseUDim2(0,parent and n.x or 0,0,parent and n.y or 0,parentNode and parentNode.width,parentNode and parentNode.height),Size=preciseUDim2(0,n.width,0,n.height,parentNode and parentNode.width,parentNode and parentNode.height),AnchorPoint=Vector2.zero,Rotation=n.rotation,Visible=n.visible~=false,ZIndex=z,LayoutOrder=z}
-   if parent and grids[parent]then props.LayoutOrder=grids[parent].order[n.id]end
-   if parentNode and parentNode.layout and parentNode.layout.native and (not parentNode.assetKey or nativeVisual(parentNode,capabilities))then
-    local axisName=parentNode.layout.dir=='row'and'x'or'y';props.LayoutOrder=0
-    for _,sibling in parentNode.children do
-     local cross=axisName=='x'and'y'or'x';local wrap=parentNode.layout.wrap=='wrap'
-     if(wrap and sibling[cross]<n[cross]-.1)or((not wrap or math.abs(sibling[cross]-n[cross])<.1)and(sibling[axisName]<n[axisName]or(sibling[axisName]==n[axisName]and sibling.id<n.id)))then props.LayoutOrder+=1 end
-    end
-   end
-   local behavior=d.options and d.options.behaviors and n.behavior
-   if behavior and behavior.action~=''then assert(template:IsA('GuiButton'),'Template actions require a button template');hasActions=true end
-   add(n.id,parent,template.ClassName,props,{P2R_Template=n.template,P2R_TemplateRevision=revision,P2R_Panel=behavior and behavior.panel or '',P2R_Action=behavior and behavior.action or '',P2R_Target=behavior and behavior.target or ''})
-   result[#result].template=template;quality.native+=1;table.insert(quality.items,{name=n.name,id=n.id,mode='native',detail='Reusable template: '..n.template..'; authored children and scripts retained'})
-   return
-  end
   local opacity=nativeGroup and 1 or inheritedOpacity*(n.opacity or 1)
   local text=n.type=='text'and n.importMode~='layout'
+  if text and n.text and (n.text.measuredHeight or 0)>n.height+.1 then
+   local k=(n.visualSuppressed or n.assetKey) and "paintedRisks" or "textRisks"
+   quality[k]=quality[k] or {};table.insert(quality[k],n.name)
+  end
   local modern=nativeVisual(n,capabilities)
   local raster=n.assetKey~=nil and not modern
   local grid
@@ -297,18 +354,40 @@ local function descriptors(d,options)
    end
   end
   local p={Name=n.name,Position=preciseUDim2(psx,px,psy,py,parentNode and parentNode.width,parentNode and parentNode.height),Size=preciseUDim2(ssx,sx,ssy,sy,parentNode and parentNode.width,parentNode and parentNode.height),AnchorPoint=Vector2.zero,
-   Rotation=n.rotation,Visible=n.visible~=false,BorderSizePixel=0,ZIndex=z,LayoutOrder=layoutOrder,
-   BackgroundColor3=f and f.fillColor and color(f.fillColor) or Color3.new(1,1,1),
-   BackgroundTransparency=(text or raster or n.smooth or n.visualSuppressed or not f) and 1 or 1-opacity*(f.fillOpacity or 1),
-   ClipsDescendants=n.clip==true and not raster,AutomaticSize=Enum.AutomaticSize.None}
+   Rotation=n.rotation,Visible=n.visible~=false,ZIndex=z,LayoutOrder=layoutOrder}
+  local behavior=d.options and d.options.behaviors and n.behavior or nil
+  if behavior and n.initiallyClosed then p.Visible=false end
+  local function applyFill()
+   if parentNode and parentNode.layout and parentNode.layout.native and (not parentNode.assetKey or nativeVisual(parentNode,capabilities))then
+    local main=parentNode.layout.dir=='row' and 'horizontalSizing' or 'verticalSizing'
+    if n.layoutChild and n.layoutChild[main]=='fill' then add(n.id..'::flex',n.id,'UIFlexItem',{Name='Penpot Flex',FlexMode=Enum.UIFlexMode.Fill});if main=='horizontalSizing' then p.Size=UDim2.new(0,0,p.Size.Y.Scale,p.Size.Y.Offset)else p.Size=UDim2.new(p.Size.X.Scale,p.Size.X.Offset,0,0)end end
+   end
+  end
+  if n.importMode=='template'then
+   local template,revision=Templates.resolve(options,n.template)
+   if behavior and behavior.action~=''then assert(template:IsA('GuiButton'),'Template actions require a button template');hasActions=true end
+   add(n.id,parent,template.ClassName,p,{P2R_Template=n.template,P2R_TemplateRevision=revision,P2R_Panel=behavior and behavior.panel or '',P2R_Action=behavior and behavior.action or '',P2R_Target=behavior and behavior.target or ''})
+   local fields={}
+   for _,v in ipairs(n.fields or {})do
+    slot(template,v.name)
+    fields[v.name]=v.name=="Icon" and ((d.assetMap or {})[v.key] or "") or v.value
+   end
+   result[#result].fields=fields
+   result[#result].template=template;quality.native+=1;table.insert(quality.items,{name=n.name,id=n.id,mode='native',detail='Reusable template: '..n.template..'; authored children and scripts retained'})
+   applyFill()
+   return
+  end
+  p.BorderSizePixel=0
+  p.BackgroundColor3=f and f.fillColor and color(f.fillColor) or Color3.new(1,1,1)
+  p.BackgroundTransparency=(text or raster or n.smooth or n.visualSuppressed or not f) and 1 or 1-opacity*(f.fillOpacity or 1)
+  p.ClipsDescendants=n.clip==true and not raster
+  p.AutomaticSize=Enum.AutomaticSize.None
   if n.clip and n.rotation~=0 then warn(n,'Roblox clipping with rotated objects may differ.') end
   if modern then warn(n,'Native corners/shadows selected; fallback image is unused. Shadow softness may differ from Penpot.')end
   if n.nativeVisual and not modern then warn(n,'This Studio lacks the required native effects; using the compatibility image.')end
   if n.opacity and n.opacity<1 and #n.children>0 and not nativeGroup and not raster then warn(n,'Container opacity is multiplied into descendants; overlapping children may composite differently.') end
   if nativeGroup then p.GroupTransparency=1-inheritedOpacity*(n.opacity or 1);p.GroupColor3=Color3.new(1,1,1) end
   if scroll then p.ClipsDescendants=true;p.ScrollingDirection=Enum.ScrollingDirection.Y;p.AutomaticCanvasSize=Enum.AutomaticSize.Y;p.CanvasSize=UDim2.new();p.ScrollBarThickness=6 end
-  local behavior=d.options and d.options.behaviors and n.behavior or nil
-  if behavior and n.initiallyClosed then p.Visible=false end
   if class=='TextButton' or class=='ImageButton' then p.AutoButtonColor=false end
   if class=='TextButton' then p.Text='' end
   if text then
@@ -332,6 +411,7 @@ local function descriptors(d,options)
    end
    local weights={Enum.FontWeight.Thin,Enum.FontWeight.ExtraLight,Enum.FontWeight.Light,Enum.FontWeight.Regular,Enum.FontWeight.Medium,Enum.FontWeight.SemiBold,Enum.FontWeight.Bold,Enum.FontWeight.ExtraBold,Enum.FontWeight.Heavy}
    p.FontFace=Font.new(family,weights[math.clamp(math.floor((t.weight or 400)/100+.5),1,9)],t.italic and Enum.FontStyle.Italic or Enum.FontStyle.Normal)
+   if options.fonts and options.fonts[n.id] then p.FontFace=Font.fromEnum(Enum.Font.BuilderSans)end
    -- Roblox TextSize denotes line height, while CSS/Penpot uses font em size.
    -- Match a measured single line, avoiding a guessed universal size multiplier.
    if not raster and not t.runs and t.measuredWidth and t.measuredWidth>0 and t.measuredWidth<=n.width+.1 and t.measuredHeight<=t.size*1.8 and not t.value:find('\n',1,true) and (t.letterSpacing or 0)==0 then
@@ -360,10 +440,29 @@ local function descriptors(d,options)
   end
   if behavior and behavior.action~='' then hasActions=true end
   add(n.id,parent,class,p,{P2R_Panel=behavior and behavior.panel or '',P2R_Action=behavior and behavior.action or '',P2R_Target=behavior and behavior.target or ''})
+  local attrs=result[#result].attributes
+  attrs.P2R_Route=n.route or "";attrs.P2R_Screen=routes[n.id] or false
+  attrs.P2R_States=n.states and Http:JSONEncode(n.states) or ""
+  if routes[n.id]then p.Visible=n.id==start end
+  if n.route or n.states then hasActions=true end
+  if n.states then warn(n,"Uses State background colors. Avoid scripts changing this same property.")end
   if raster then
    local asset=(d.assetMap or {})[n.assetKey]
    local b=n.rasterBounds or {x=0,y=0,width=n.width,height=n.height}
    local sp={Name='Penpot Visual Surface',BackgroundTransparency=1,BorderSizePixel=0,Position=preciseUDim2(0,b.x,0,b.y,n.width,n.height),Size=preciseUDim2(1,b.width-n.width,1,b.height-n.height,n.width,n.height),Image=asset or '',ImageColor3=n.tintColor and color(n.tintColor)or Color3.new(1,1,1),ImageTransparency=1-inheritedOpacity,ScaleType=Enum.ScaleType.Stretch,ZIndex=z,Visible=not n.visualSuppressed}
+   if n.trim then
+    local x,y,w,h,u,v=table.unpack(n.trim)
+    sp.Position=preciseUDim2(x/u,b.x-x/u*n.width,y/v,b.y-y/v*n.height,n.width,n.height)
+    sp.Size=preciseUDim2(w/u,b.width-w/u*n.width,h/v,b.height-h/v*n.height,n.width,n.height)
+   end
+   local rect=n.atlas or {0,0,0,0}
+   sp.ImageRectOffset=Vector2.new(rect[1],rect[2]);sp.ImageRectSize=Vector2.new(rect[3],rect[4])
+   sp.ResampleMode=Enum.ResamplerMode.Default;sp.TileSize=UDim2.fromScale(1,1)
+   if n.sampling then
+    sp.ScaleType=Enum.ScaleType[n.sampling.mode]
+    if n.sampling.pixel then sp.ResampleMode=Enum.ResamplerMode.Pixelated end
+    if n.sampling.mode=="Tile" then sp.TileSize=UDim2.fromOffset(n.width,n.height)end
+   end
    if n.slice then local s=n.slice.rect;sp.ScaleType=Enum.ScaleType.Slice;sp.SliceCenter=Rect.new(s[1],s[2],s[3],s[4]);sp.SliceScale=n.slice.scale end
    add(n.id..'::surface',n.id,'ImageLabel',sp)
    if n.glow then local g=n.glow;local b=g.bounds;add(n.id..'::glow',n.id,'ImageLabel',{Name='Penpot Silhouette Glow',BackgroundTransparency=1,BorderSizePixel=0,Position=preciseUDim2(0,b.x,0,b.y,n.width,n.height),Size=preciseUDim2(1,b.width-n.width,1,b.height-n.height,n.width,n.height),Image=(d.assetMap or {})[g.key]or '',ImageColor3=color(g.color),ImageTransparency=1-inheritedOpacity*g.opacity,ScaleType=Enum.ScaleType.Stretch,ZIndex=z-1,Visible=not n.visualSuppressed})end
@@ -411,10 +510,7 @@ local function descriptors(d,options)
     end
    end
   end
-  if parentNode and parentNode.layout and parentNode.layout.native and (not parentNode.assetKey or nativeVisual(parentNode,capabilities))then
-   local main=parentNode.layout.dir=='row' and 'horizontalSizing' or 'verticalSizing'
-   if n.layoutChild and n.layoutChild[main]=='fill' then add(n.id..'::flex',n.id,'UIFlexItem',{Name='Penpot Flex',FlexMode=Enum.UIFlexMode.Fill});if main=='horizontalSizing' then p.Size=UDim2.new(0,0,p.Size.Y.Scale,p.Size.Y.Offset)else p.Size=UDim2.new(p.Size.X.Scale,p.Size.X.Offset,0,0)end end
-  end
+  applyFill()
   if grid then
    local g=n.grid;local pad=g.padding
    add(n.id..'::grid-padding',n.id,'UIPadding',{Name='Penpot Grid Padding',PaddingTop=UDim.new(0,pad[1]),PaddingRight=UDim.new(0,pad[2]),PaddingBottom=UDim.new(0,pad[3]),PaddingLeft=UDim.new(0,pad[4])})
@@ -440,12 +536,40 @@ local function descriptors(d,options)
   for _,c in ipairs(n.children) do walk(c,n.id,n,opacity) end
  end
  walk(d.design,nil,nil,1)
+ -- extra start
+ if d.version==7 then Extra.tabs(d,result,add,warnings)end
+ -- extra end
+ if options.decorate then options.decorate(d,result,add,warnings,Gradient,target)end
+ -- extra start
+ Extra.guard(d,result,target,wrapper,warnings,locked,signature,decode,options.force)
+ -- extra end
  local usedBindings={}
- local nodes={};local function collect(n)nodes[n.id]=n;for _,c in n.children do collect(c)end end;collect(d.design)
+ local nodes,alpha={},{}
+ local function collect(n,a)
+  nodes[n.id]=n
+  if a and #n.children==0 and n.type=="rectangle" and not(n.assetKey or n.smooth or n.visualSuppressed or n.button) and #(n.fills or {})==1 and n.fills[1].fillColor and not n.fills[1].fillColorGradient and #(n.strokes or {})==0 and #(n.shadows or {})==0 then
+   alpha[n.id]=a*(n.fills[1].fillOpacity or 1)
+  end
+  local child=a and not (n.tokens and n.tokens.opacity) and (n.nativeGroup and 1 or a*(n.opacity or 1))
+  for _,c in n.children do collect(c,child)end
+ end
+ collect(d.design,1)
+ local skins=false
  for _,item in result do
   local n=nodes[item.id]or nodes[item.id:match('^(.-)::')];if n then
    item.attributes=item.attributes or {};local bindings=n.tokens or {};local targets={}
-   if item.id==n.id then item.attributes.P2R_TokenBindings=Http:JSONEncode(bindings)end
+   if item.id==n.id.."::surface" then
+    local alt=n.alternate and nodes[n.alternate]
+    if n.alternate then
+     assert(alt and alt~=n and alt.assetKey and n.width==alt.width and n.height==alt.height and not (alt.glow or n.glow or alt.rasterSubtree or n.rasterSubtree or alt.sampling or n.sampling or n.tintColor or alt.tintColor or n.atlas or alt.atlas),"Incompatible artwork")
+     for _,k in {"x","y","width","height"}do assert(n.rasterBounds[k]==alt.rasterBounds[k],"Different artwork origins")end
+     assert((n.slice and n.slice.scale)==(alt.slice and alt.slice.scale) and Http:JSONEncode(n.slice and n.slice.rect)==Http:JSONEncode(alt.slice and alt.slice.rect),"Different slice")
+     skins=true
+    end
+    item.attributes.P2R_BaseArt=alt and item.props.Image or ""
+    item.attributes.P2R_Alternate=alt and (d.assetMap or {})[alt.assetKey] or ""
+   end
+   if item.id==n.id then item.attributes.P2R_Alias=n.ref or "";item.attributes.P2R_TokenBindings=Http:JSONEncode(bindings)end
    local function bind(property,key,kind,extra)if bindings[key]then usedBindings[n.id]=usedBindings[n.id]or {};usedBindings[n.id][key]=true; local b={property=property,token=bindings[key],kind=kind};for k,v in extra or {}do b[k]=v end;table.insert(targets,b)end end
    local raster=n.assetKey and not nativeVisual(n,capabilities)
    if item.id==n.id then
@@ -453,6 +577,7 @@ local function descriptors(d,options)
      if n.type=='text'then if not n.text.runs then bind('TextColor3','fill','color');bind('TextSize','fontSize','fontSizes');bind('FontFamily','fontFamilies','fontFamilies');bind('FontWeight','fontWeight','fontWeights')elseif next(bindings)then warn(n,'RichText span styling is preserved; whole-label color/font token switching is skipped.')end
      elseif not ((n.fills or {})[1]or {}).fillColorGradient then bind('BackgroundColor3','fill','color')end
      bind('Rotation','rotation','rotation')
+     if alpha[n.id]then bind('Opacity','opacity','opacity',{target="BackgroundTransparency",factor=alpha[n.id]})end
     elseif next(bindings)then warn(n,'Baked visual tokens remain recorded; re-export for appearance changes except tintable image colors.')end
     if not (n.layoutChild and (n.layoutChild.horizontalSizing=='fill'or n.layoutChild.verticalSizing=='fill'))then bind('SizeX','width','sizing');bind('SizeY','height','sizing')end
    elseif item.id==n.id..'::surface' and n.tintColor then bind('ImageColor3','fill','color')
@@ -466,9 +591,29 @@ local function descriptors(d,options)
  for id,n in nodes do for key in n.tokens or {}do if not (usedBindings[id]or {})[key]then warn(n,'Token binding retained without a runtime mapping: '..key)end end end
  local references=options.generateRefs==true;for _,n in nodes do if n.ref then references=true end end
  if references then add(d.design.id..'::refs',nil,'ModuleScript',{Name='Penpot References',Source=References.source(d)});table.insert(warnings,'Generated Penpot References module. Bind it to the imported wrapper from your own gameplay code.')end
+ if skins then add(d.design.id.."::art",nil,"ModuleScript",{Name="Penpot Artwork",Source=[=[
+return function(id,alternate)
+ local root=script.Parent
+ for _,i in root:GetDescendants()do
+  if i:GetAttribute("P2R_Id")==id.."::surface" and i:GetAttribute("P2R_Source")==root:GetAttribute("P2R_Design") and not i:GetAttribute("P2R_Retired") and not i:GetAttribute("P2R_Stale")then
+   local locks=i:GetAttribute("P2R_Locks") or ""
+   for key in locks:gmatch("[^,%s]+")do if key=="*" or key=="Image" then return false end end
+   if not i:GetAttribute("P2R_BaseArt") or i:GetAttribute("P2R_BaseArt")=="" then return false end
+   local alt=i:GetAttribute("P2R_Alternate")
+   i.Image=alternate and type(alt)=="string" and alt:match("^rbxassetid://%d+$") and alt or i:GetAttribute("P2R_BaseArt")
+   return true
+  end
+ end
+ return false
+end
+]=]})end
  if d.tokens and d.options and d.options.runtimeThemes then add(d.design.id..'::theme',nil,'ModuleScript',{Name='Penpot Theme',Source=Themes.source(d.tokens,d.source.fileId..'/'..d.source.rootId)});table.insert(warnings,'Generated Penpot Theme module: require it and call Apply(wrapper, themeId). No theme changes run automatically.')end
  if hasActions then
-  add(d.design.id..'::controller',nil,'LocalScript',{Name='Penpot Bridge Controller',Source=Behaviors.source(),Disabled=false})
+  local focus
+  -- extra start
+  focus=Extra.focus
+  -- extra end
+  add(d.design.id..'::controller',nil,'LocalScript',{Name='Penpot Bridge Controller',Source=Behaviors.source(focus),Disabled=false})
   table.insert(warnings,'Optional panel actions generate one LocalScript. Existing gameplay scripts remain untouched.')
  end
  return result,warnings,quality
@@ -476,17 +621,17 @@ end
 function Importer.prepare(d,target,options)
  options=options or {}
  Importer.validate(d)
- assert(target==game:GetService('StarterGui') or target:IsA('ScreenGui') or target:IsA('GuiObject'),'Choose StarterGui, ScreenGui, or a GuiObject')
+ assert(target==game:GetService('StarterGui') or target:IsA('ScreenGui') or target:IsA('SurfaceGui') or target:IsA('GuiObject'),'Choose StarterGui, ScreenGui, or a GuiObject')
  local key=d.source.fileId..'/'..d.source.rootId
  local wrapper
  for _,i in target:GetChildren() do
   if i:GetAttribute('P2R_Design')==key then assert(not wrapper,'Duplicate imported design containers; resolve manually');wrapper=i end
  end
-  local items,warnings,quality=descriptors(d,options)
+  local items,warnings,quality=descriptors(d,options,target,wrapper)
  local nativeGroups=false
  for _,item in items do if item.class=='CanvasGroup' then nativeGroups=true end end
  if nativeGroups and target~=game:GetService('StarterGui') then
-  local screen=target:IsA('ScreenGui') and target or target:FindFirstAncestorWhichIsA('ScreenGui')
+  local screen=target:IsA('LayerCollector') and target or target:FindFirstAncestorWhichIsA('LayerCollector')
   assert(not screen or screen.ZIndexBehavior==Enum.ZIndexBehavior.Sibling,'Native opacity groups need a ScreenGui with ZIndexBehavior Sibling. Import into StarterGui or disable native groups in Penpot and re-export.')
  end
  if nativeGroups then table.insert(warnings,'Native opacity groups use CanvasGroup and sibling Z ordering. New group classes need confirmation when updating an older import.') end
@@ -498,7 +643,18 @@ function Importer.prepare(d,target,options)
   end
  end
  local wanted={};local stats={added=0,updated=0,unchanged=0,removed=0,classChanges=0,conflicts=0,reparented=0}
- local changes={}
+ local changes,rows={},{}
+ for _,entry in {{"textRisks","Editable"},{"paintedRisks","Painted"}}do
+  local list=quality[entry[1]]
+  if list then table.insert(warnings,entry[2].." source height risks ("..#list..", check visually) · "..table.concat(list,", "))end
+ end
+ local function row(item,obj,prop,value,field,last)
+  local current=signature(obj[prop]);local blocked=locked(obj,prop) or locked(item.existing,prop)
+  local conflict=blocked or last~=nil and current~=last
+  local r={id=item.id,object=obj,prop=prop,field=field,last=last,current=current,incoming=signature(value),locked=blocked,conflict=conflict}
+  table.insert(rows,r)
+  return conflict
+ end
  for _,item in items do
   wanted[item.id]=true
   local old=index[item.id];item.existing=old
@@ -509,7 +665,14 @@ function Importer.prepare(d,target,options)
   if kind=='add' then stats.added+=1 elseif kind=='class' then stats.classChanges+=1 else
    local last=decode(old:GetAttribute('P2R_Last'));local modified=false
    for attribute,value in pairs(item.attributes or {}) do if old:GetAttribute(attribute)~=value then modified=true end end
+   for field,value in item.fields or {}do
+    local obj=slot(old,field);local prop=field=="Icon" and "Image" or "Text"
+    if obj[prop]~=value then
+     if row(item,obj,prop,value,field,obj:GetAttribute("P2R_FieldLast")) and (not options.force or locked(obj,prop) or locked(old,prop)) then stats.conflicts+=1 else modified=true end
+    end
+   end
    for prop,value in pairs(item.props) do
+    if signature(old[prop])~=signature(value) and (prop=="Text" or typeof(value)=="Color3") then row(item,old,prop,value,nil,last[prop])end
     if signature(old[prop])~=signature(value) then
      if locked(old,prop) or (last[prop] and signature(old[prop])~=last[prop] and not options.force) then
       stats.conflicts+=1;table.insert(warnings,item.id..'.'..prop..': local override retained; use P2R_Locks or Force design values.');
@@ -520,12 +683,39 @@ function Importer.prepare(d,target,options)
    if old.Parent~=desiredParent then modified=true;stats.reparented+=1 end
    if modified then stats.updated+=1 else stats.unchanged+=1;action='unchanged' end
   end
-  if action~='unchanged' then table.insert(changes,{id=item.id,name=item.props.Name,action=action}) end
+  if action~='unchanged' then table.insert(changes,{id=item.id,name=item.props.Name,action=action,parent=item.parent}) end
  end
  for id,old in pairs(index) do
   if not wanted[id] and not old:GetAttribute('P2R_Stale') then stats.removed+=1;table.insert(changes,{id=id,name=old.Name,action='retain stale'}) end
  end
- return {document=d,target=target,options=options,key=key,wrapper=wrapper,index=index,items=items,wanted=wanted,stats=stats,warnings=warnings,changes=changes,nativeGroups=nativeGroups,quality=quality}
+ return {rows=rows,document=d,target=target,options=options,key=key,wrapper=wrapper,index=index,items=items,wanted=wanted,stats=stats,warnings=warnings,changes=changes,nativeGroups=nativeGroups,quality=quality}
+end
+function Importer.checkRows(review,current)
+ assert(review.key==current.key and review.target==current.target and review.wrapper==current.wrapper,"Destination changed. Review again.")
+ local map={}
+ for _,r in current.rows do
+  map[r.object]=map[r.object] or {};map[r.object][r.prop]=r
+ end
+ for _,r in review.rows do
+  if r.prop=="Image" then continue end
+  local v=map[r.object] and map[r.object][r.prop]
+  assert(v and r.id==v.id and r.field==v.field and r.last==v.last and r.current==v.current and r.incoming==v.incoming and r.locked==v.locked,"Property changed. Review again.")
+  v.accept=r.accept and not v.locked;v.checked=true
+ end
+ for _,r in current.rows do assert(r.checked or r.prop=="Image","Property changed. Review again.")end
+end
+function Importer.sameReplacements(review,current)
+ if review.stats.classChanges~=current.stats.classChanges then return false end
+ local byId={}
+ for _,item in review.items do if item.kind=='class' then byId[item.id]=item end end
+ for _,item in current.items do
+  if item.kind~='class' then continue end
+  local old=byId[item.id]
+  if not old or old.existing~=item.existing or old.class~=item.class or old.template~=item.template then return false end
+  local a,b=old.attributes or {},item.attributes or {}
+  if a.P2R_Template~=b.P2R_Template or a.P2R_TemplateRevision~=b.P2R_TemplateRevision then return false end
+ end
+ return true
 end
 -- Read-only audit against the received design, using the same engine-normalized
 -- conversion as import. P2R_Last distinguishes local edits from unapplied values.
@@ -547,7 +737,7 @@ function Importer.verify(d,target,options)
  end
  if not wrapper then issue('error','missing-import',d.design.name,'No matching import found here. Import this design or select its imported container.',target);return report end
  report.wrapper=wrapper
- local items,_,quality=descriptors(d,options)
+ local items,_,quality=descriptors(d,options,wrapper.Parent,wrapper)
  local index,duplicates,wanted={},{},{}
  local names={};local function namesFor(n)names[n.id]=n.name;for _,c in n.children do namesFor(c)end end;namesFor(d.design)
  for _,i in wrapper:GetDescendants()do
@@ -557,10 +747,10 @@ function Importer.verify(d,target,options)
   end
  end
  local function visible(i)
-  while i and i~=wrapper.Parent do
+  while i do
    if i:IsA('GuiObject')and not i.Visible then return false end
    if i:IsA('CanvasGroup')and i.GroupTransparency>=1 then return false end
-   if i:IsA('ScreenGui')and not i.Enabled then return false end
+   if i:IsA('LayerCollector')and not i.Enabled then return false end
    i=i.Parent
   end
   return true
@@ -574,6 +764,10 @@ function Importer.verify(d,target,options)
    if i.ClassName~=item.class then issue('error','wrong-class',name,'Expected '..item.class..', found '..i.ClassName..'.',i)
    else
     local last=decode(i:GetAttribute('P2R_Last'));local edits={};local checkedImage=false
+    for field,value in item.fields or {}do
+     local ok,obj=pcall(slot,i,field)
+     if not ok or obj[field=="Icon" and "Image" or "Text"]~=value then issue("warning","template-field",name,"Check template field "..field,i)end
+    end
     for attribute,value in item.attributes or {}do report.checks+=1;if i:GetAttribute(attribute)~=value then issue('error','metadata-difference',name,'Imported '..attribute..' differs from the received design or template mapping. Review and reimport.',i)end end
     for prop,value in item.props do
      report.checks+=1
@@ -606,33 +800,45 @@ function Importer.verify(d,target,options)
  for _,q in quality.items do if q.detail:sub(1,6)=='Font: 'then issue('note','font-substitution',q.name,q.detail..'. This declared substitution needs visual review for exact glyph appearance.',index[q.id])end end
  -- Only new overlaps count: intentional design overlaps, rotations, scrolling
  -- regions and hidden nodes are excluded. Bound pair work for large boards.
- local pairsChecked=0;local limited=false
- local function intersects(ax,ay,aw,ah,bx,by,bw,bh,slack)
-  return math.min(ax+aw,bx+bw)-math.max(ax,bx)>slack and math.min(ay+ah,by+bh)-math.max(ay,by)>slack
- end
- local function overlaps(n,rotated)
-  rotated=rotated or n.rotation~=0
+ local budget={visits=0,cells=0,found=0}
+ local function overlaps(n)
   local parent=index[n.id]
-  if not rotated and parent and not parent:IsA('ScrollingFrame')and not n.rasterSubtree then
-   local candidates={}
-   for _,c in n.children do local i=index[c.id];if c.visible~=false and not c.visualSuppressed and c.rotation==0 and i and i:IsA('GuiObject')and i.Parent==parent and i.AbsoluteSize.X>0 and visible(i)then table.insert(candidates,{node=c,instance=i})end end
-   for a=1,#candidates do for b=a+1,#candidates do
-    if pairsChecked>=10000 then limited=true;break end;pairsChecked+=1
-    local x,y=candidates[a],candidates[b];local nx,ny=x.node,y.node
-    if not intersects(nx.x,nx.y,nx.width,nx.height,ny.x,ny.y,ny.width,ny.height,1)then
-     local px,sx,py,sy=x.instance.AbsolutePosition,x.instance.AbsoluteSize,y.instance.AbsolutePosition,y.instance.AbsoluteSize
-     report.checks+=1;if intersects(px.X,px.Y,sx.X,sx.Y,py.X,py.Y,sy.X,sy.Y,2)then issue('warning','new-overlap',nx.name,'Overlaps '..ny.name..' here, although they are apart in the design. Review local edits and layout.',x.instance)end
-    end
-   end;if limited then break end end
+  if n.rotation~=0 or n.rasterSubtree or not parent or parent:IsA('ScrollingFrame')then return true end
+  local list,hits={},{}
+  for _,c in n.children do
+   local i=index[c.id]
+   if c.visible~=false and not c.visualSuppressed and c.rotation==0 and i and i:IsA('GuiObject')and i.Parent==parent and i.AbsoluteRotation==0 and visible(i)then
+    local p,s=i.AbsolutePosition,i.AbsoluteSize
+    if s.X>0 and s.Y>0 then table.insert(list,{node=c,instance=i,x=p.X,y=p.Y,width=s.X,height=s.Y})end
+   end
   end
-  for _,c in n.children do if not limited then overlaps(c,rotated)end end
- end;overlaps(d.design,false)
- if limited then issue('note','overlap-limit',d.design.name,'Overlap scan stopped after 10,000 sibling pairs. Verify a smaller design for complete overlap coverage.',wrapper)end
+  local complete=scan(list,budget,function(a,b)table.insert(hits,{a,b})end)
+  table.sort(hits,function(a,b)return a[1]<b[1] or a[1]==b[1] and a[2]<b[2]end)
+  for _,pair in hits do
+   local x,y=list[pair[1]],list[pair[2]]
+   issue('warning','new-overlap',x.node.name,'Overlaps '..y.node.name..' here, although they are apart in the design. Review local edits and layout.',x.instance)
+  end
+  if not complete then return false end
+  for _,c in n.children do if not overlaps(c)then return false end end
+  return true
+ end
+ if not overlaps(d.design)then issue('note','overlap-limit',d.design.name,'Partial overlap scan. Verify a smaller design for complete coverage.',wrapper)end
+ report.checks+=math.min(10000,budget.visits)
  table.sort(report.issues,function(a,b)local rank={error=1,warning=2,note=3};if a.level~=b.level then return rank[a.level]<rank[b.level]end;if a.name~=b.name then return a.name<b.name end;return a.code..(a.property or '')<b.code..(b.property or '')end)
  return report
 end
 function Importer.apply(plan,onProgress)
  assert(plan.stats.classChanges==0 or plan.options.allowClassChanges,'Class changes require confirmation; old objects will be retained')
+ local take={}
+ for _,r in plan.rows do
+  local obj=r.object
+  if r.field then assert(slot(plan.index[r.id],r.field)==obj,"Field changed. Review again.")end
+  assert(obj:IsDescendantOf(plan.wrapper) and plan.index[r.id]:GetAttribute("P2R_Id")==r.id,"Object moved. Review again.")
+  local last=if r.field then obj:GetAttribute("P2R_FieldLast") else decode(obj:GetAttribute("P2R_Last"))[r.prop]
+  assert(last==r.last,"History changed. Review again.")
+  assert(obj.Parent and signature(obj[r.prop])==r.current and (locked(obj,r.prop) or locked(plan.index[r.id],r.prop))==r.locked,"Property changed. Review again.")
+  if r.accept and not r.locked then take[obj]=take[obj] or {};take[obj][r.prop]=true end
+ end
  local history=game:GetService('ChangeHistoryService')
  local recording=history:TryBeginRecording('PenpotImport','Import '..plan.document.design.name)
  assert(recording,'Cannot begin undo recording. Finish the current Studio operation first.')
@@ -672,8 +878,16 @@ function Importer.apply(plan,onProgress)
     i:SetAttribute('P2R_HiddenByImporter',nil);i:SetAttribute('P2R_PreStaleVisible',nil);i:SetAttribute('P2R_PreStaleEnabled',nil)
    end
    for prop,value in pairs(item.props) do
-    if fresh or (not locked(i,prop) and (plan.options.force or not last[prop] or signature(i[prop])==last[prop])) then
+    if fresh or (not locked(i,prop) and (plan.options.force or (take[i] and take[i][prop]) or not last[prop] or signature(i[prop])==last[prop])) then
      i[prop]=value;last[prop]=signature(i[prop])
+    end
+   end
+   for name,value in item.fields or {}do
+    local obj=slot(i,name);local prop=name=="Icon" and "Image" or "Text"
+    local previous=obj:GetAttribute("P2R_FieldLast")
+    if not locked(i,prop) and not locked(obj,prop) and (fresh or not previous or previous==obj[prop] or plan.options.force or take[obj] and take[obj][prop])then
+     if obj[prop]~=value then obj[prop]=value end
+     if previous~=obj[prop] then obj:SetAttribute("P2R_FieldLast",obj[prop])end
     end
    end
    for attribute,value in pairs(item.attributes or {}) do i:SetAttribute(attribute,value) end

@@ -1,0 +1,927 @@
+{
+  "format": "penpot-roblox",
+  "version": 4,
+  "source": {
+    "fileId": "real-regression",
+    "pageId": "captured-demo",
+    "rootId": "shop-0"
+  },
+  "design": {
+    "id": "shop-0",
+    "name": "Store flow",
+    "type": "board",
+    "x": 0,
+    "y": 0,
+    "width": 800,
+    "height": 312,
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "clip": true,
+    "radius": 12,
+    "radii": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "shadows": [],
+    "nativeVisual": false,
+    "fills": [
+      {
+        "fillColor": "#101114",
+        "fillOpacity": 1,
+        "fillColorGradient": null
+      }
+    ],
+    "strokes": [],
+    "constraints": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
+    "rasterSurface": false,
+    "rasterSubtree": false,
+    "visualSuppressed": false,
+    "rasterOpacityBaked": false,
+    "button": false,
+    "nativeGroup": false,
+    "children": [
+      {
+        "id": "shop-1",
+        "name": "Shop",
+        "type": "board",
+        "x": 16,
+        "y": 16,
+        "width": 376,
+        "height": 280,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": true,
+        "radius": 12,
+        "radii": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#1c1d22",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [
+          {
+            "id": "shop-2",
+            "name": "Heading",
+            "type": "text",
+            "x": 24,
+            "y": 20,
+            "width": 98,
+            "height": 28,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": false,
+            "radius": 0,
+            "radii": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#fafafc",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [],
+            "text": {
+              "value": "Workshop",
+              "size": 23,
+              "family": "sourcesanspro",
+              "robloxFamily": "SourceSans",
+              "fontSubstituted": false,
+              "weight": 400,
+              "italic": false,
+              "align": "left",
+              "verticalAlign": null,
+              "lineHeight": 1.2,
+              "letterSpacing": 0,
+              "transform": "none",
+              "measuredWidth": 97.265625,
+              "measuredHeight": 30
+            }
+          },
+          {
+            "id": "shop-3",
+            "name": "Upgrade card",
+            "type": "board",
+            "x": 24,
+            "y": 62,
+            "width": 328,
+            "height": 62,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": true,
+            "radius": 12,
+            "radii": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#30313a",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [
+              {
+                "id": "shop-4",
+                "name": "Title",
+                "type": "text",
+                "x": 16,
+                "y": 18,
+                "width": 50,
+                "height": 21,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#fafafc",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "Molder",
+                  "size": 17,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 49.65625,
+                  "measuredHeight": 22
+                }
+              },
+              {
+                "id": "shop-5",
+                "name": "Price",
+                "type": "text",
+                "x": 236,
+                "y": 18,
+                "width": 32,
+                "height": 20,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#9de0b5",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "$240",
+                  "size": 16,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 31.78125,
+                  "measuredHeight": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "shop-6",
+            "name": "Upgrade card",
+            "type": "board",
+            "x": 24,
+            "y": 136,
+            "width": 328,
+            "height": 62,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": true,
+            "radius": 12,
+            "radii": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#30313a",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [
+              {
+                "id": "shop-7",
+                "name": "Title",
+                "type": "text",
+                "x": 16,
+                "y": 18,
+                "width": 68,
+                "height": 21,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#fafafc",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "Conveyor",
+                  "size": 17,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 67.578125,
+                  "measuredHeight": 22
+                }
+              },
+              {
+                "id": "shop-8",
+                "name": "Price",
+                "type": "text",
+                "x": 236,
+                "y": 18,
+                "width": 52,
+                "height": 20,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#9de0b5",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "$12,441",
+                  "size": 16,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 51.65625,
+                  "measuredHeight": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "shop-9",
+            "name": "Open details",
+            "type": "board",
+            "x": 24,
+            "y": 210,
+            "width": 328,
+            "height": 46,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": true,
+            "radius": 12,
+            "radii": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#6054c8",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [
+              {
+                "id": "shop-10",
+                "name": "Caption",
+                "type": "text",
+                "x": 108,
+                "y": 13,
+                "width": 80,
+                "height": 20,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#fafafc",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "View details",
+                  "size": 16,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 79.4375,
+                  "measuredHeight": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shop-11",
+        "name": "Details",
+        "type": "board",
+        "x": 408,
+        "y": 16,
+        "width": 376,
+        "height": 280,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": true,
+        "radius": 12,
+        "radii": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#1c1d22",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [
+          {
+            "id": "shop-12",
+            "name": "Heading",
+            "type": "text",
+            "x": 24,
+            "y": 20,
+            "width": 152,
+            "height": 28,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": false,
+            "radius": 0,
+            "radii": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#fafafc",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [],
+            "text": {
+              "value": "Upgrade details",
+              "size": 23,
+              "family": "sourcesanspro",
+              "robloxFamily": "SourceSans",
+              "fontSubstituted": false,
+              "weight": 400,
+              "italic": false,
+              "align": "left",
+              "verticalAlign": null,
+              "lineHeight": 1.2,
+              "letterSpacing": 0,
+              "transform": "none",
+              "measuredWidth": 151.25,
+              "measuredHeight": 30
+            }
+          },
+          {
+            "id": "shop-13",
+            "name": "Back",
+            "type": "board",
+            "x": 24,
+            "y": 210,
+            "width": 328,
+            "height": 46,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": true,
+            "radius": 12,
+            "radii": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#6054c8",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [
+              {
+                "id": "shop-14",
+                "name": "Caption",
+                "type": "text",
+                "x": 101,
+                "y": 13,
+                "width": 87,
+                "height": 20,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#fafafc",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "Back to shop",
+                  "size": 16,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 86.125,
+                  "measuredHeight": 20
+                }
+              }
+            ]
+          },
+          {
+            "id": "shop-15",
+            "name": "Description",
+            "type": "text",
+            "x": 24,
+            "y": 74,
+            "width": 194,
+            "height": 21,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": false,
+            "radius": 0,
+            "radii": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#b6bbc7",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [],
+            "text": {
+              "value": "Faster production per cycle",
+              "size": 17,
+              "family": "sourcesanspro",
+              "robloxFamily": "SourceSans",
+              "fontSubstituted": false,
+              "weight": 400,
+              "italic": false,
+              "align": "left",
+              "verticalAlign": null,
+              "lineHeight": 1.2,
+              "letterSpacing": 0,
+              "transform": "none",
+              "measuredWidth": 193.015625,
+              "measuredHeight": 22
+            }
+          },
+          {
+            "id": "shop-16",
+            "name": "Button",
+            "type": "board",
+            "x": 24,
+            "y": 127,
+            "width": 112,
+            "height": 44,
+            "rotation": 0,
+            "opacity": 1,
+            "visible": true,
+            "clip": true,
+            "radius": 12,
+            "radii": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "shadows": [],
+            "nativeVisual": false,
+            "fills": [
+              {
+                "fillColor": "#6054c8",
+                "fillOpacity": 1,
+                "fillColorGradient": null
+              }
+            ],
+            "strokes": [],
+            "constraints": {
+              "horizontal": "left",
+              "vertical": "top"
+            },
+            "rasterSurface": false,
+            "rasterSubtree": false,
+            "visualSuppressed": false,
+            "rasterOpacityBaked": false,
+            "button": false,
+            "nativeGroup": false,
+            "children": [
+              {
+                "id": "shop-17",
+                "name": "Caption",
+                "type": "text",
+                "x": 40,
+                "y": 12,
+                "width": 24,
+                "height": 18,
+                "rotation": 0,
+                "opacity": 1,
+                "visible": true,
+                "clip": false,
+                "radius": 0,
+                "radii": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "shadows": [],
+                "nativeVisual": false,
+                "fills": [
+                  {
+                    "fillColor": "#fafafc",
+                    "fillOpacity": 1,
+                    "fillColorGradient": null
+                  }
+                ],
+                "strokes": [],
+                "constraints": {
+                  "horizontal": "left",
+                  "vertical": "top"
+                },
+                "rasterSurface": false,
+                "rasterSubtree": false,
+                "visualSuppressed": false,
+                "rasterOpacityBaked": false,
+                "button": false,
+                "nativeGroup": false,
+                "children": [],
+                "text": {
+                  "value": "Buy",
+                  "size": 15,
+                  "family": "sourcesanspro",
+                  "robloxFamily": "SourceSans",
+                  "fontSubstituted": false,
+                  "weight": 400,
+                  "italic": false,
+                  "align": "left",
+                  "verticalAlign": null,
+                  "lineHeight": 1.2,
+                  "letterSpacing": 0,
+                  "transform": "none",
+                  "measuredWidth": 23.984375,
+                  "measuredHeight": 19
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "warnings": [],
+  "assets": [],
+  "assetMap": {},
+  "fontMap": {},
+  "options": {
+    "textMode": "live",
+    "behaviors": false,
+    "nativeGroups": true,
+    "smoothing": 0,
+    "runtimeThemes": false,
+    "autoTint": true
+  }
+}

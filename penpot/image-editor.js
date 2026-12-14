@@ -2,10 +2,30 @@
 globalThis.P2RImageEditor=(()=>{
  function isolateSurface(parsed,a,reject){
   const root=parsed.documentElement;
+  // generateMarkup can repeat both mask and artwork as unmasked siblings
+  // after the complete group. Only drop exact source IDs already inside it.
+  if(root.querySelector('mask')){
+   const nested=new Set();
+   for(const group of root.children){
+    if(!group.querySelector('[mask]'))continue;
+    for(const shape of group.querySelectorAll('[id^="shape-"]'))nested.add(shape.id);
+   }
+   for(const item of Array.from(root.children))if(nested.has(item.id)&&item.localName==='g')item.remove();
+  }
   if(!a.omitShapeIds?.length)return root;
   const elements=Array.from(parsed.querySelectorAll('[id]'));
   if(!elements.some(n=>n.id==='shape-'+a.surfaceShapeId))reject('Penpot did not identify the background shape in its SVG. Refusing to include editable child layers in the background.');
   const excluded=new Set(a.omitShapeIds.map(id=>'shape-'+id));
+  if(a.strictIsolation){
+   const wrappers=new Map();
+   for(const node of elements)wrappers.set(node.id,wrappers.has(node.id)?null:node);
+   const parent=wrappers.get('shape-'+a.surfaceShapeId);
+   if(!parent||parsed.querySelector('mask,[mask],[style*="mix-blend-mode:"]'))reject('Cannot safely isolate Skip inside a masked, blended or ambiguous image.');
+   for(const id of excluded){
+    const node=wrappers.get(id);
+    if(!node||node===parent||!parent.contains(node)||node.closest('defs,clipPath,symbol'))reject('Skip requires a unique SVG wrapper inside this image for '+id+'. Separate the layers or remove Skip.');
+   }
+  }
   for(const node of elements)if(excluded.has(node.id))node.remove();
   // Font declarations belong to the removed text, not the background. Keep
   // declarations when any text remains so normal dependency checks still apply.
@@ -103,7 +123,27 @@ globalThis.P2RImageEditor=(()=>{
   s.edges.forEach((input,i)=>input.addEventListener('input',()=>{if(links[i%2].checked){if(input.value.trim()!==''&&Number.isFinite(Number(input.value)))input.value=String(Math.max(0,Math.min(limit(i),Number(input.value))));s.edges[opposite[i]].value=input.value}refresh();changed()}));
   refresh();return {refresh,panel};
  }
+ const renders=new Map();let file,used=0;
+ async function renderLeaf(a,metrics,fileId){
+  const started=performance.now();
+  if(file!==fileId){renders.clear();used=0;file=fileId}
+  const source=a.svgBytes.length<=250000&&a.skipChildren&&!a.omitShapeIds&&!a.pngError&&fileId?new TextDecoder().decode(new Uint8Array(a.svgBytes)):'';
+  const safe=source&&!/<(?:[\w-]+:)?(?:image|use|text|style|filter|animate|foreignObject)\b|@|\b(?:href|src)\s*=|url\(|currentColor|var\(/i.test(source);
+  const key=safe&&JSON.stringify(['rgba-2x-v1',source,a.viewBox,a.shapeWidth,a.shapeHeight,a.rotation]);
+  const cached=key&&renders.get(key);
+  if(cached){metrics.hits++;metrics.renderMs+=performance.now()-started;return {...a,...cached}}
+  const result=await rasterizeSVG(a);metrics.renderMs+=performance.now()-started;
+  if(key&&file===fileId&&!renders.has(key)){
+   const size=key.length*2+result.bytes.byteLength;
+   if(size<8000000){
+    while(used+size>8000000||renders.size>=64){const first=renders.keys().next().value;used-=renders.get(first).size;renders.delete(first)}
+    renders.set(key,{bytes:result.bytes,empty:result.empty,size});used+=size;
+   }
+  }
+  return result;
+ }
  async function create(doc,assets,api){
+  const metrics=Object.assign(api.metrics||{},{hits:0,renderMs:0,processMs:0});
   const container=document.getElementById('image-controls');container.replaceChildren();const nodes=new Map();const walk=n=>{nodes.set(n.id,n);n.children.forEach(walk)};walk(doc.design);const states=[],urls=[];
   const chooser=element('label',container,'PREPARED SURFACE');chooser.className='image-choice';chooser.hidden=true;const select=element('select',chooser);select.setAttribute('aria-label','Prepared image surface');const cards=[];
   select.onchange=()=>{if(api.busy())return;cards.forEach((card,index)=>card.hidden=index!==Number(select.value))};
@@ -111,14 +151,29 @@ globalThis.P2RImageEditor=(()=>{
   const dirty=()=>api.dirty('Image settings changed. Apply the settings before sending.');
   const checkbox=(parent,label,value=false)=>{const line=element('label',parent);line.className='image-option';const input=element('input',line);input.type='checkbox';input.checked=value;line.append(document.createTextNode(' '+label));input.onchange=dirty;return input};
   const number=(parent,label,value,min,max)=>{const line=element('label',parent,label+' '),input=element('input',line);input.type='number';input.min=min;input.max=max;input.value=value;input.oninput=dirty;return input};
+  function checkAlternates(){
+   for(const s of states)if(s.node.alternate){
+    const other=states.find(v=>v.node.id===s.node.alternate);
+    if(!other||!s.compatible?.(other))throw Error(s.asset.name+': artwork settings no longer match. Choose No alternate or restore matching bounds and slices.');
+   }
+  }
   async function process(s){
    const a=s.asset,n=s.node,options={tint:s.tint?.checked??s.autoTint,dilate:s.dilate?.checked||false};
+   if(s.trim?.checked){
+    if(s.slice.checked||s.glow.checked||s.dilate.checked||n.alternate||n.sampling||states.some(v=>v.node.alternate===n.id))throw Error('Turn off slices, glow, edge dilation, sampling and alternate art before trimming.');
+    options.trim=true;
+   }
+   if(s.slice?.checked&&n.sampling&&n.sampling.mode!=='Stretch')throw Error('Choose Stretch before applying nine-slice.');
+   if(s.slice?.checked)delete n.sampling;
    const rect=s.slice?.checked?sliceRect(s.edges.map(v=>v.value),s.result.width,s.result.height):null;
    if(s.rendered.empty&&n.type==='svg-raw'&&!n.children.length){delete n.assetKey;n.rasterSurface=false;n.rasterSubtree=false;doc.assets=doc.assets.filter(v=>v.key!==a.key);s.skip=true;return;}
    if(s.glow?.checked)options.glow={radius:Number(s.radius.value)};
+   const started=performance.now();
    const v=s.rendered,result=await api.request('/assets','POST',{png:api.base64(new Uint8Array(v.bytes)),viewBox:v.viewBox,shapeWidth:v.shapeWidth,shapeHeight:v.shapeHeight,rotation:v.rotation,options});
-   const stored=doc.assets.find(v=>v.key===a.key);stored.contentHash=result.hash;
+   metrics.processMs+=performance.now()-started;
+   const stored=doc.assets.find(v=>v.key===a.key);stored.contentHash=result.hash;stored.width=result.width;stored.height=result.height;
    if(a.kind!=='smooth')n.rasterBounds=result.bounds;
+   if(result.trim)n.trim=result.trim;else delete n.trim;
    delete n.tintColor;delete n.slice;delete n.glow;
    if(s.eligible&&result.tintColor)n.tintColor=result.tintColor;
    const glowKey=a.key+':glow';doc.assets=doc.assets.filter(v=>v.key!==glowKey);
@@ -126,11 +181,19 @@ globalThis.P2RImageEditor=(()=>{
    if(rect)n.slice={rect:sliceRect(s.edges.map(v=>v.value),result.width,result.height),scale:result.bounds.width/result.width};
    s.result=result;s.preview=await image(result.hash);s.glowPreview=result.glow?await image(result.glow.hash):null;
    if(s.previews){render(s);s.note.textContent=options.tint&&!result.tintColor?'Multiple colors detected; kept the original colors.':result.tintColor?'One white mask is reused; Studio applies '+result.tintColor+'.':'Original image colors retained.';}
+   if(s.previews&&options.trim)s.note.textContent=result.trim?
+    'Trimmed '+result.trim[4]+' × '+result.trim[5]+' to '+result.width+' × '+result.height+' px. Layer size stays the same.':
+    'No removable transparent margin. Original pixels retained.';
   }
   function render(s){
-   const n=s.node,img=s.preview;s.previews.replaceChildren();let slice;
+   const n=s.node,img=s.preview;s.previews.replaceChildren();let slice=s.packedSlice;
    if(s.slice?.checked){try{slice={rect:sliceRect(s.edges.map(v=>v.value),s.result.width,s.result.height),scale:s.result.bounds.width/s.result.width}}catch{slice=n.slice}}
-   for(const [w,h]of [[160,80],[80,160],[200,110]]){const frame=element('div',s.previews),canvas=element('canvas',frame),b=s.result.bounds,g=n.glow?.bounds;
+   for(const [w,h]of [[160,80],[80,160],[200,110]]){const frame=element('div',s.previews),canvas=element('canvas',frame),g=n.glow?.bounds;
+    const b={...s.result.bounds};
+    if(n.trim){
+     const [x,y,cw,ch,ow,oh]=n.trim,dx=w-n.width,dy=h-n.height;
+     b.x+=dx*x/ow;b.y+=dy*y/oh;b.width+=dx*(cw/ow-1);b.height+=dy*(ch/oh-1);
+    }
     const left=Math.min(0,b.x,g?.x??0),top=Math.min(0,b.y,g?.y??0),right=Math.max(w,w+b.x+b.width-n.width,g?w+g.x+g.width-n.width:0),bottom=Math.max(h,h+b.y+b.height-n.height,g?h+g.y+g.height-n.height:0);
     canvas.width=Math.ceil(right-left);canvas.height=Math.ceil(bottom-top);canvas.setAttribute('aria-label',`${s.asset.name} preview ${w} by ${h}`);const ctx=canvas.getContext('2d');
     if(s.glowPreview){const glow=document.createElement('canvas');glow.width=Math.max(1,Math.round(w+g.width-n.width));glow.height=Math.max(1,Math.round(h+g.height-n.height));const gc=glow.getContext('2d');gc.drawImage(s.glowPreview,0,0,glow.width,glow.height);gc.globalCompositeOperation='source-in';gc.fillStyle=n.glow.color;gc.fillRect(0,0,glow.width,glow.height);ctx.globalAlpha=n.glow.opacity;ctx.drawImage(glow,g.x-left,g.y-top);ctx.globalAlpha=1;}
@@ -139,12 +202,17 @@ globalThis.P2RImageEditor=(()=>{
    }
   }
   for(let i=0;i<assets.length;i++){
-   const a=assets[i],n=nodes.get(a.shapeId);api.status(`Preparing image ${i+1} of ${assets.length}: ${a.name}`);
-   const s={asset:a,node:n,rendered:a.kind==='smooth'?await api.smoothPNG(a.spec):a.svgBytes?await rasterizeSVG(a):a,eligible:a.kind!=='smooth'&&!a.fallback&&!n.rasterSubtree};
+   const a=assets[i],n=nodes.get(a.shapeId)||(a.field?{type:'field',children:[]}:null);api.status(`Preparing image ${i+1} of ${assets.length}: ${a.name}`);
+   const s={asset:a,node:n,rendered:a.kind==='smooth'?await api.smoothPNG(a.spec):a.svgBytes?await renderLeaf(a,metrics,doc.source?.fileId):a,eligible:!a.field&&a.kind!=='smooth'&&!a.fallback&&!n.rasterSubtree};
    s.autoTint=s.eligible&&doc.options?.autoTint!==false&&['path','boolean','svg-raw','image','ellipse'].includes(n.type);states.push(s);api.status(`Preparing image ${i+1} of ${assets.length}: ${a.name}`);await process(s);
    if(s.skip)continue;
    if(!s.eligible)continue;
    const card=element('section',container);card.className='card';card.addEventListener('input',()=>s.dirty=true);card.addEventListener('change',()=>s.dirty=true);element('h2',card,a.name);s.note=element('p',card);s.note.className='muted';s.tint=checkbox(card,'Reuse monochrome image as a tintable mask',s.autoTint);s.dilate=checkbox(card,'Experimental RGB edge dilation (alpha unchanged)');s.glow=checkbox(card,'Add a silhouette glow');
+   if(n.type==='image'&&!n.clip&&!n.children.length&&s.result.bounds.x===0&&s.result.bounds.y===0&&s.result.bounds.width===n.width&&s.result.bounds.height===n.height){
+    const mode=element('select',card);for(const v of ['Stretch','Fit','Crop','Tile'])element('option',mode,v).value=v;
+    const pixel=checkbox(card,'Pixelated sampling');
+    mode.onchange=pixel.onchange=()=>{if(mode.value==='Stretch'&&!pixel.checked)delete n.sampling;else n.sampling={mode:mode.value,pixel:pixel.checked};render(s);dirty()};
+   }
    const option=element('option',select,`${cards.length+1}. ${a.name}`);option.value=String(cards.length);card.hidden=cards.length>0;cards.push(card);chooser.hidden=cards.length<2;
    const row=element('div',card);row.className='image-fields';s.radius=number(row,'Glow radius',8,1,32);s.glowOpacity=number(row,'Glow opacity',.7,0,1);s.glowOpacity.step=.1;const gl=element('label',row,'Glow color ');s.glowColor=element('input',gl);s.glowColor.type='color';s.glowColor.value='#85b5ff';s.glowColor.oninput=dirty;
    s.slice=checkbox(card,'Use nine-slice scaling');s.slice.setAttribute('aria-label','Use nine-slice scaling');const toggle=s.slice.parentElement;toggle.className='switch-row slice-toggle';toggle.replaceChildren();const caption=element('span',toggle);element('strong',caption,'Nine-slice');toggle.append(s.slice);element('i',toggle);const edges=element('div',card);edges.className='image-fields';s.edges=['Left','Top','Right','Bottom'].map(name=>number(edges,name,0,0,1023));
@@ -152,11 +220,58 @@ globalThis.P2RImageEditor=(()=>{
    s.sliceEditor=createSliceEditor(card,s,changed);
    const suggest=element('button',card,'Suggest slices from source corners');suggest.className='secondary';const bounds=s.result.bounds,ratio=s.result.width/bounds.width;const canSuggest=n.radius>0&&n.radii?.every(v=>v===n.radius)&&Math.abs(bounds.x)<.1&&Math.abs(bounds.y)<.1&&Math.abs(bounds.width-n.width)<.1&&Math.abs(bounds.height-n.height)<.1;
    suggest.disabled=!canSuggest;suggest.onclick=()=>{const v=Math.min(Math.ceil(n.radius*ratio),Math.floor(Math.min(s.result.width,s.result.height)/2)-1);s.edges.forEach(e=>e.value=Math.max(0,v));s.slice.checked=true;s.sliceEditor.refresh();changed()};
-   const apply=element('button',card,'Apply image settings');apply.className='apply-image';apply.onclick=async()=>{if(api.busy())return;api.processing(true);try{await process(s);s.dirty=false;if(states.some(v=>v.dirty))api.dirty('Apply the remaining changed image settings before sending.');else {api.ready();api.status('Image settings applied. Review the previews, then send to Studio.')}}catch(e){s.dirty=true;api.dirty(e.message)}finally{api.processing(false);s.sliceEditor.refresh()}};
+   const apply=element('button',card,'Apply image settings');apply.className='apply-image';apply.onclick=async()=>{if(api.busy())return;api.processing(true);try{await process(s);checkAlternates();s.dirty=false;if(states.some(v=>v.dirty))api.dirty('Apply the remaining changed image settings before sending.');else {api.ready();api.status('Image settings applied. Review the previews, then send to Studio.')}}catch(e){s.dirty=true;api.dirty(e.message)}finally{api.processing(false);s.sliceEditor.refresh()}};
    s.previews=element('div',card);s.previews.className='image-previews';render(s);s.note.textContent=s.result.tintColor?'Tintable mask ready. Colors remain editable in Studio.':'Source colors preserved. Slicing and glow are optional styling changes.';
    card.insertBefore(s.sliceEditor.panel,s.slice.parentElement);
    const styling=element('details',card);styling.className='notes image-style';element('summary',styling,'Tint, edges & glow');styling.append(s.tint.parentElement,s.dilate.parentElement,s.glow.parentElement,row);
+   if(!a.staticIcon&&!n.rotation&&!a.rotation&&!n.atlas){
+    s.trim=checkbox(card,'Trim transparent margins');
+    s.trim.onchange=changed;
+    card.insertBefore(s.trim.parentElement,styling);
+   }
+   const compact=element('button',card,'Check compact slice');compact.className='secondary';
+   let proposal;
+   const resetCompact=()=>{proposal=null;compact.textContent='Check compact slice'};
+   card.addEventListener('input',resetCompact);apply.addEventListener('click',resetCompact);
+   compact.onclick=async()=>{
+    if(api.busy())return;
+    if(s.dirty||!n.slice||n.glow||n.alternate||states.some(v=>v.node.alternate===n.id)){s.note.textContent='Apply slice guides first. Use standalone art without glow or alternates.';return}
+    const stored=doc.assets.find(v=>v.key===a.key);
+    if(stored.contentHash!==s.result.hash){s.note.textContent='Apply image settings to restore the original first.';return}
+    api.processing(true);
+    try{
+     const answer=await api.request('/compact-slice','POST',{hash:s.result.hash,rect:n.slice.rect,commit:!!proposal});
+     if(!answer.x&&!answer.y){s.note.textContent='No identical stretch interval. Keeping original pixels.';return}
+     if(!proposal){
+      proposal=answer;compact.textContent='Use compact slice · experimental';
+      s.note.textContent='Safe axes: '+(answer.x?'X ':'')+(answer.y?'Y':'')+' · '+stored.width+' × '+stored.height+' → '+answer.width+' × '+answer.height+' · center '+answer.rect.join(', ')+'. Check filtered edges in Studio.';
+     }else{
+      const packed=await image(answer.hash);
+      Object.assign(stored,{contentHash:answer.hash,width:answer.width,height:answer.height});
+      n.slice.rect=answer.rect;
+      render({...s,preview:packed,slice:null,packedSlice:n.slice});resetCompact();
+      s.note.textContent='Compact slice applied. Original guides retained. Apply image settings to restore.';
+     }
+    }catch(error){s.note.textContent=error.message}
+    finally{api.processing(false);if(!states.some(v=>v.dirty))api.ready()}
+   };
    const previews=element('details',card);previews.className='notes image-result-previews';element('summary',previews,'Stretch previews');previews.append(s.previews);card.append(apply);
+  }
+  for(const s of states){
+   if(!s.eligible||s.skip||s.node.tintColor||s.asset.staticIcon)continue;
+   const compatible=s.compatible=other=>!s.node.trim&&!other.node.trim&&!s.node.tintColor&&other!==s&&other.eligible&&!other.skip&&!other.node.tintColor&&!other.asset.staticIcon&&
+    [s,other].every(v=>!v.node.glow&&!v.node.sampling)&&JSON.stringify([s.node.width,s.node.height,s.result.width,s.result.height,s.result.bounds,s.node.slice])===JSON.stringify([other.node.width,other.node.height,other.result.width,other.result.height,other.result.bounds,other.node.slice]);
+   const choices=states.filter(compatible);
+   if(!choices.length)continue;
+   const label=element('label',s.note.parentElement,'Alternate artwork · same bounds and slice');
+   const select=element('select',label);element('option',select,'No alternate').value='';
+   for(const v of choices)element('option',select,v.asset.name).value=v.node.id;
+   select.onchange=()=>{
+    const alt=choices.find(v=>v.node.id===select.value);
+    if(alt&&!compatible(alt)){select.value=s.node.alternate||'';api.dirty('Artwork settings no longer match. Restore matching settings and apply again.');return}
+    s.node.alternate=alt?.node.id;
+    render({...s,preview:alt?.preview||s.preview});dirty();
+   };
   }
   return {destroy(){for(const url of urls)URL.revokeObjectURL(url);container.replaceChildren()},states};
  }

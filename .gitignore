@@ -9,3 +9,6 @@ __pycache__/
 *.log
 *.rbxl
 *.rbxlx
+.qa/
+/PenpotRoblox.rbxmx
+/PenpotRoblox.plugin.lua

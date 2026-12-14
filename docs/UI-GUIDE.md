@@ -1,42 +1,48 @@
-# Interface guide
+# Using Penpot Bridge 4.0
 
-[Setup](../README.md) · [Features](FEATURES.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Setup](../README.md) · [Feature reference](FEATURES.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
 ## Install the GitHub Studio plugin
 
-Download **PenpotRoblox.rbxmx** from the same 3.0.0 release as your helper. In Studio, open **Plugins → Plugins Folder**, then copy only that file into the folder. Disable an older Creator Store copy in Manage Plugins, replace an older local file if present, and restart Studio. Open **Plugins → Penpot Bridge**. Do not copy the whole repository or helper folder into Plugins Folder.
+Download **PenpotRoblox.rbxmx** from the [same release as the helper](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/tag/v4.0.0). In **Plugins → Plugins Folder**, replace the previous file with this one. Disable any duplicate Creator Store installation in **Manage Plugins** and restart Studio.
 
-For the usual installation, use the [Creator Store plugin](https://create.roblox.com/store/asset/129957195606923). Keep one enabled copy so an old interface cannot compete with the new plugin.
+## Send a design
 
-## Penpot companion
+Select a board in Penpot. For an ordinary transfer, use **Prepare selection → Send to Studio**. If the design needs changes, use these controls before sending.
 
-| Page | Use it for |
+| In Penpot | What to do |
 | --- | --- |
-| **Transfer** | Prepare the selected layer/group/board, send it to Studio or download a portable bundle. Progress and preparation errors appear here. |
-| **Layers** | Read selection layers, search for a layer and edit its conversion mode, native font weight, reference or template key. One layer editor appears at a time. |
-| **Images** | After preparation, choose an eligible surface, adjust its slice guides or optional styling, then apply changes. Each surface keeps its own draft. |
-| **Settings** | Shared export choices and appearance. Prepare again after changing export settings. |
-| **Local helper** | Connection status, optional image-upload setup and troubleshooting. |
+| Layers | Choose **Read layers** and search by name. Keep a label editable, render artwork as an image, or skip a layer. Prepare again after changing the selection or layer choices. |
+| Images | Select a prepared surface, adjust how it scales or uses tint, then **Apply image settings**. Apply each pending edit before sending. |
+| More options | Download a portable bundle to keep a copy, or send several selected boards for separate imports. |
 
-Preparing alone does not send the design. Apply every pending image change before **Send to Studio**; changing layers, export settings or the design can require preparation again. The Images page only offers controls for eligible surfaces, so some baked compatibility images will not have editors.
+## Choose a board in Studio
 
-## Roblox Studio
+**Receive from Penpot** loads the last design sent. Use **Board inbox** to pick another board. The helper holds the latest revision of up to 20 boards within a combined 96 MB limit. Older entries can expire as the inbox fills. Restarting the helper clears it.
 
-| Page | Use it for |
-| --- | --- |
-| **Import** | Receive the prepared design, review it and import. Progress reflects the current operation; completion counts come from the import result. |
-| **Review** | Inspect planned changes and import quality before applying them. |
-| **Verify** | Run the read-only checks against imported objects. Verification is manual and does not compare screenshots. |
-| **Templates** | Select an archivable UI object in Explorer, enter a key and choose **Map selected component**. Use the same key on a reusable-template layer in Penpot. |
-| **Settings** | Import behavior, appearance and advanced JSON/mappings. |
-| **Local helper** | Check the local connection and open helper status. |
+For a saved file, search **Find tools** for **Import saved design**. Choose a current-format archive in the helper, select a board, send it and receive it in Studio. If a complex layer looks wrong, prepare it in Penpot so the editor can render it. **Direct .penpot import** inside Studio is experimental.
 
-Templates clone your selected component, including its children and scripts; they do not create gameplay logic. Map again after editing the original. Refreshing existing template clones requires reviewed replacement.
+## Review and import
 
-Both interfaces keep desktop proportions instead of stretching text to fill a huge window. Shorter windows scroll; Studio also offers horizontal scrolling if its host is narrower than the design canvas. Choose light or dark appearance in Settings.
+1. Under **Destination**, keep StarterGui or select a suitable container in Explorer and choose **Use selection**.
+2. Open **Import settings** for options such as responsive sizing. Try **Advanced rendering** options individually so you can compare their effects.
+3. Choose **Review import**. Check proposed changes, protected properties and uploads. Use **Inspect & adjust** to review individual layers. If an object needs replacement, inspect it before granting approval.
+4. Choose **Import design**. To reverse the changes, use Studio’s Undo.
 
-## Updating from 2.7 or a preview
+## Check the result
 
-Close the old helper, extract and start the new download, then close and reopen the Penpot companion. Replace the Studio plugin and restart Studio. An already-running helper continues serving its own files even after you download a newer ZIP. Check the helper version on its status page and keep both components at 3.0.0 for version 6 exports.
+Run **Verify** against the same design and destination. After a Studio restart, receive the design again. If there are multiple copies, select the imported container first.
 
-The helper is still required while transferring. An Assets Read/Write key is only needed for new image uploads; the interface redesign does not make it mandatory for native UI. Keys clear when the helper stops, so keep your own secure copy for reuse.
+For a board received through the inbox, use **Send findings to Penpot** while the same revision is available. In Penpot, refresh the inbox under **More options**. A new send replaces the previous revision.
+
+Use **Tools → Compare PNGs** to check appearance. Capture both views at the same size, crop to the same bounds, then adjust the overlay. Small changes around letter edges can come from font smoothing.
+
+## Reuse a Studio component
+
+For a shop with repeated cards, select the title label inside a Studio card and use **Templates → Mark a template field** to mark it as **Title**. Repeat for **Price** and **Icon** if needed.
+
+Select the whole card in Explorer, open **Templates → Map a component**, enter a key such as `ShopCard` and choose **Map selected component**. In Penpot, read the layers, choose **Reusable template** on the matching component and enter the same key. Prepare and send again. Review the result before replacing existing copies.
+
+## Find a tool
+
+Use **Find tools** to look up a page or a specific option. Search for *design values*, *meter* or *3D preview*. Open **Settings** at the bottom of the sidebar for the connection check, helper setup and downloads.

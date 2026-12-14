@@ -29,6 +29,7 @@ local function convert(i,prop,value,kind)
  end
  if prop=='FontFamily' and kind=='fontFamilies' and type(value)=='string'then
   local names={Arial='Arial',Roboto='Roboto',RobotoMono='RobotoMono',RobotoCondensed='RobotoCondensed',Ubuntu='Ubuntu',Gotham='Gotham',BuilderSans='BuilderSans',Inter='BuilderSans',['Source Sans Pro']='SourceSans'}
+  names.Nunito='Nunito';names['Fredoka One']='FredokaOne';names.FredokaOne='FredokaOne';names['Roboto Mono']='RobotoMono'
   local family=value:match('^rbxasset://fonts/families/[%w_-]+%.json$') and value or value:match('^rbxassetid://%d+$') and value
   if not family and names[value]then family=Font.fromEnum(Enum.Font[names[value]]).Family end
   if family then return Font.new(family,i.FontFace.Weight,i.FontFace.Style)end
@@ -45,13 +46,13 @@ function Theme.Apply(root,name)
   if eligible and encoded then
    local ok,bindings=pcall(Http.JSONDecode,Http,encoded)
    if ok then for _,b in bindings do
-    local token=values[b.token]or values[data.bindingNames and data.bindingNames[b.token]];local prop=b.property
+    local token=values[data.bindingNames and data.bindingNames[b.token] or b.token];local prop=b.property
     local actual=({SizeX='Size',SizeY='Size',FontFamily='FontFace',FontWeight='FontFace',Opacity=b.target})[prop]or prop
     local locks=i:GetAttribute('P2R_Locks')or '';local locked=false;for key in locks:gmatch('[^,%s]+')do if key=='*'or key==actual then locked=true end end
     local success=false
     if token and not locked then success=pcall(function()
      local value=convert(i,prop,token.value,token.type);assert(value~=nil,'Unsupported token value')
-     if prop=='Opacity'then value=1-value*(b.factor or 1)end
+     if prop=='Opacity'then assert(token.type=='opacity' and value>=0 and value<=1);value=1-value*(b.factor or 1)end
      i[actual]=value
     end)end
     if success then result.applied+=1 else result.skipped+=1;table.insert(result.details,i.Name..': '..b.token)end

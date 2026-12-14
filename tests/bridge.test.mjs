@@ -35,6 +35,14 @@ test('loopback bridge authenticates, transfers, validates, and serves only packa
   d.assets=[{key:'star',contentHash:asset.hash}];
   await fetch(url+'/document',{method:'POST',headers,body:JSON.stringify(d)});
   const bundle=await(await fetch(url+'/bundle',{headers})).json();
+  const board=id=>({...d,source:{rootId:id},design:{id}});
+  const post=(route,data)=>fetch(url+route,{headers,method:'POST',body:JSON.stringify(data)});
+  await post('/document',board('Inventory'));
+  const shop=await (await post('/bundle',board('Shop'))).json();
+  assert.equal(shop.design.id,'Shop');
+  assert.deepEqual(shop.assetPayloads,bundle.assetPayloads);
+  assert.equal((await post('/bundle',{})).status,400);
+  assert.deepEqual(await (await fetch(url+'/document',{headers})).json(),board('Inventory'));
   assert.equal(bundle.assetPayloads[asset.hash].pixels,Buffer.from([11,22,33,128]).toString('base64'));
   assert.deepEqual(Buffer.from(await(await fetch(url+'/assets/'+asset.hash+'/pixels',{headers})).arrayBuffer()),Buffer.from([11,22,33,128]));
   const denied=await fetch(url+'/document',{headers:{...headers,Origin:'https://evil.example'}});assert.equal(denied.headers.get('Access-Control-Allow-Origin'),null);

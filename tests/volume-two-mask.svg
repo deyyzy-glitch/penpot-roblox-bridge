@@ -1,0 +1,48 @@
+<svg width="80" xmlns="http://www.w3.org/2000/svg" height="80" viewBox="2340 40 80 80" style="-webkit-print-color-adjust::exact" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" version="1.1">
+  <g id="shape-717d8ed3-d7f6-803e-8009-170704a450c5" rx="0" ry="0">
+    <g clip-path="url(#render-50-717d8ed3-d7f6-803e-8009-170704889d46-clip)">
+      <g mask="url(#render-50-717d8ed3-d7f6-803e-8009-170704889d46-mask)">
+        <defs>
+          <filter id="render-50-717d8ed3-d7f6-803e-8009-170704889d46-filter">
+            <feFlood flood-color="white" result="FloodResult">
+            </feFlood>
+            <feComposite in="FloodResult" in2="SourceGraphic" operator="in" result="comp">
+            </feComposite>
+          </filter>
+          <clipPath id="render-50-717d8ed3-d7f6-803e-8009-170704889d46-clip" class="mask-clip-path">
+            <polyline points="2350,50 2410,50 2410,110 2350,110">
+            </polyline>
+          </clipPath>
+          <mask width="60" maskUnits="userSpaceOnUse" height="60" class="mask-shape" x="2350" id="render-50-717d8ed3-d7f6-803e-8009-170704889d46-mask" data-old-y="50" data-old-width="60" data-old-x="2350" y="50" data-old-height="60">
+            <g filter="url(#render-50-717d8ed3-d7f6-803e-8009-170704889d46-filter)">
+              <g id="shape-717d8ed3-d7f6-803e-8009-170704889d46">
+                <g class="fills" id="fills-717d8ed3-d7f6-803e-8009-170704889d46">
+                  <ellipse cx="2380" cy="80" rx="30" ry="30" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" style="fill:#B1B2B5;fill-opacity:1">
+                  </ellipse>
+                </g>
+              </g>
+            </g>
+          </mask>
+        </defs>
+        <g id="shape-717d8ed3-d7f6-803e-8009-170704957629">
+          <g class="fills" id="fills-717d8ed3-d7f6-803e-8009-170704957629">
+            <rect rx="0" ry="0" x="2340" y="40" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="80" height="80" style="fill:#44aa55;fill-opacity:1">
+            </rect>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g id="shape-717d8ed3-d7f6-803e-8009-170704889d46">
+    <g class="fills" id="fills-717d8ed3-d7f6-803e-8009-170704889d46">
+      <ellipse cx="2380" cy="80" rx="30" ry="30" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" style="fill:#B1B2B5;fill-opacity:1">
+      </ellipse>
+    </g>
+  </g>
+  <g id="shape-717d8ed3-d7f6-803e-8009-170704957629">
+    <g class="fills" id="fills-717d8ed3-d7f6-803e-8009-170704957629">
+      <rect rx="0" ry="0" x="2340" y="40" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="80" height="80" style="fill:#44aa55;fill-opacity:1">
+      </rect>
+    </g>
+  </g>
+</svg>

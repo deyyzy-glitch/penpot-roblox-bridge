@@ -1,0 +1,300 @@
+{
+  "format": "penpot-roblox",
+  "version": 4,
+  "source": {
+    "fileId": "liveFile",
+    "pageId": "livePage",
+    "rootId": "liveBoard"
+  },
+  "design": {
+    "id": "liveBoard",
+    "name": "Live Bridge probe",
+    "type": "board",
+    "x": 0,
+    "y": 0,
+    "width": 240,
+    "height": 130,
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "clip": false,
+    "radius": 0,
+    "radii": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shadows": [],
+    "nativeVisual": false,
+    "fills": [
+      {
+        "fillColor": "#FFFFFF",
+        "fillOpacity": 1,
+        "fillColorGradient": null
+      }
+    ],
+    "strokes": [],
+    "constraints": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
+    "rasterSurface": false,
+    "rasterSubtree": false,
+    "visualSuppressed": false,
+    "rasterOpacityBaked": false,
+    "button": false,
+    "nativeGroup": false,
+    "children": [
+      {
+        "id": "LiveScore",
+        "name": "LiveScore",
+        "type": "text",
+        "x": 0,
+        "y": 10,
+        "width": 120,
+        "height": 32,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": null,
+            "fillOpacity": 1,
+            "fillColorGradient": {
+              "type": "linear",
+              "startX": 0,
+              "startY": 0.5,
+              "endX": 1,
+              "endY": 0.5,
+              "width": 1,
+              "stops": [
+                {
+                  "color": "#00ffff",
+                  "opacity": 0.8,
+                  "offset": 0
+                },
+                {
+                  "color": "#ff8800",
+                  "opacity": 1,
+                  "offset": 1
+                }
+              ]
+            }
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "assetKey": "liveFile:LiveScore",
+        "rasterSurface": true,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": true,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "livePaint": true,
+        "text": {
+          "value": "100",
+          "size": 14,
+          "family": "sourcesanspro",
+          "robloxFamily": "SourceSans",
+          "fontSubstituted": false,
+          "weight": 400,
+          "italic": false,
+          "align": "center",
+          "verticalAlign": null,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 20.859375,
+          "measuredHeight": 18
+        }
+      },
+      {
+        "id": "LiveOutline",
+        "name": "LiveOutline",
+        "type": "rectangle",
+        "x": 140,
+        "y": 12,
+        "width": 80,
+        "height": 40,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#B1B2B5",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [
+          {
+            "strokeColor": null,
+            "strokeColorRefFile": null,
+            "strokeColorRefId": null,
+            "strokeOpacity": 1,
+            "strokeStyle": "solid",
+            "strokeWidth": 2,
+            "strokeWidthType": "simple",
+            "strokeWidthTop": 2,
+            "strokeWidthRight": 2,
+            "strokeWidthBottom": 2,
+            "strokeWidthLeft": 2,
+            "strokeAlignment": "inner",
+            "strokeCapStart": null,
+            "strokeCapEnd": null,
+            "strokeColorGradient": {
+              "type": "linear",
+              "startX": 0,
+              "startY": 0.5,
+              "endX": 1,
+              "endY": 0.5,
+              "width": 1,
+              "stops": [
+                {
+                  "color": "#00ffff",
+                  "opacity": 0.8,
+                  "offset": 0
+                },
+                {
+                  "color": "#ff8800",
+                  "opacity": 1,
+                  "offset": 1
+                }
+              ]
+            },
+            "strokeImage": null
+          }
+        ],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "assetKey": "liveFile:LiveOutline",
+        "rasterSurface": true,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": true,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "livePaint": true
+      },
+      {
+        "id": "Draft",
+        "name": "Draft",
+        "type": "rectangle",
+        "x": 160,
+        "y": 70,
+        "width": 30,
+        "height": 30,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": false,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#B1B2B5",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      }
+    ]
+  },
+  "warnings": [
+    "LiveScore (LiveScore): RichText fallback: Unsupported text-range paint, spacing or direction.",
+    "LiveScore (LiveScore): Automatic image surface: gradient geometry. Native source objects are retained.",
+    "LiveOutline (LiveOutline): Automatic image surface: complex strokes. Native source objects are retained."
+  ],
+  "assets": [
+    {
+      "key": "liveFile:LiveScore",
+      "shapeId": "LiveScore",
+      "name": "LiveScore",
+      "reason": "gradient geometry",
+      "format": "png",
+      "scale": 2,
+      "skipChildren": true,
+      "fallback": false
+    },
+    {
+      "key": "liveFile:LiveOutline",
+      "shapeId": "LiveOutline",
+      "name": "LiveOutline",
+      "reason": "complex strokes",
+      "format": "png",
+      "scale": 2,
+      "skipChildren": true,
+      "fallback": false
+    }
+  ],
+  "assetMap": {},
+  "fontMap": {},
+  "options": {
+    "textMode": "auto",
+    "behaviors": false,
+    "nativeGroups": true,
+    "smoothing": 0,
+    "runtimeThemes": false,
+    "autoTint": true
+  },
+  "capabilities": [
+    "text-modes",
+    "native-groups",
+    "behavior-tags",
+    "native-effects",
+    "flex-layouts",
+    "quality-report",
+    "smooth-corners",
+    "rich-text",
+    "tokens",
+    "image-controls"
+  ]
+}

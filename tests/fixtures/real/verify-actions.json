@@ -1,0 +1,269 @@
+{
+  "format": "penpot-roblox",
+  "version": 5,
+  "source": {
+    "fileId": "real-regression",
+    "pageId": "captured-demo",
+    "rootId": "verify-0"
+  },
+  "design": {
+    "id": "verify-0",
+    "name": "Actions",
+    "type": "board",
+    "x": 0,
+    "y": 0,
+    "width": 329,
+    "height": 82.58999999999992,
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "clip": false,
+    "radius": 0,
+    "radii": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shadows": [],
+    "nativeVisual": false,
+    "fills": [],
+    "strokes": [],
+    "constraints": {
+      "horizontal": "left",
+      "vertical": "top"
+    },
+    "rasterSurface": false,
+    "rasterSubtree": false,
+    "visualSuppressed": false,
+    "rasterOpacityBaked": false,
+    "button": false,
+    "nativeGroup": false,
+    "children": [
+      {
+        "id": "verify-1",
+        "name": "Verification is read-only. Visual review is still needed.",
+        "type": "text",
+        "x": 0,
+        "y": 18.999999999999886,
+        "width": 277,
+        "height": 11,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#a1a1ab",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Verification is read-only. Visual review is still needed.",
+          "size": 11,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 400,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 276.15625,
+          "measuredHeight": 14
+        }
+      },
+      {
+        "id": "verify-2",
+        "name": "verify",
+        "type": "rectangle",
+        "x": 0,
+        "y": 44.599999999999795,
+        "width": 329,
+        "height": 38,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 7,
+        "radii": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#e2e2e8",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": []
+      },
+      {
+        "id": "verify-3",
+        "name": "Verify import",
+        "type": "text",
+        "x": 12,
+        "y": 56.889999999999304,
+        "width": 76,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#19191c",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "Verify import",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 600,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 75.828125,
+          "measuredHeight": 15
+        }
+      },
+      {
+        "id": "verify-4",
+        "name": "→",
+        "type": "text",
+        "x": 306.6399999999994,
+        "y": 54.889999999999304,
+        "width": 12,
+        "height": 12,
+        "rotation": 0,
+        "opacity": 1,
+        "visible": true,
+        "clip": false,
+        "radius": 0,
+        "radii": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadows": [],
+        "nativeVisual": false,
+        "fills": [
+          {
+            "fillColor": "#19191c",
+            "fillOpacity": 1,
+            "fillColorGradient": null
+          }
+        ],
+        "strokes": [],
+        "constraints": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "rasterSurface": false,
+        "rasterSubtree": false,
+        "visualSuppressed": false,
+        "rasterOpacityBaked": false,
+        "button": false,
+        "nativeGroup": false,
+        "children": [],
+        "text": {
+          "value": "→",
+          "size": 12,
+          "family": "Inter",
+          "robloxFamily": "BuilderSans",
+          "fontSubstituted": true,
+          "weight": 600,
+          "italic": false,
+          "align": "left",
+          "verticalAlign": null,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "transform": "none",
+          "measuredWidth": 12,
+          "measuredHeight": 15
+        }
+      }
+    ]
+  },
+  "warnings": [],
+  "assets": [],
+  "assetMap": {},
+  "fontMap": {},
+  "options": {
+    "textMode": "live",
+    "behaviors": false,
+    "nativeGroups": true,
+    "smoothing": 0,
+    "runtimeThemes": false,
+    "autoTint": true
+  }
+}

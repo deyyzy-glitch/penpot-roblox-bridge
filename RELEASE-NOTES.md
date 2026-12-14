@@ -1,3 +1,34 @@
+# Penpot Bridge 4.0.0 — Board inbox, saved designs and a new Studio workspace
+
+You can now send several boards from Penpot, choose which one to import in Studio and send verification findings back to the design. You can also start from a saved `.penpot` file without opening the Penpot editor.
+
+## Updating to 4.0
+
+Download the [Windows helper](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotBridge-Windows-x64.zip) and [Studio plugin](https://github.com/deyyzy-glitch/penpot-roblox-bridge/releases/download/v4.0.0/PenpotRoblox.rbxmx) together. Save any pending work before closing the old helper. Extract the new ZIP into a fresh folder, run **Start-Penpot-Bridge.cmd** and reopen the Penpot companion. Replace the old Studio plugin and restart Studio.
+
+For a first installation, follow the [setup guide](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/README.md#set-up-once).
+
+## A new Studio workspace
+
+- **Import** keeps your design, destination and import settings together. **Review** shows layer changes, new uploads and replacements before you apply them.
+- **Find tools** searches individual options as well as pages. Search for *design values* to jump straight to that setting.
+- **Verify** shows findings after you run a check. Open a finding to inspect the affected object. For a visual comparison, use **Tools → Compare PNGs**.
+
+## More ways to bring in a design
+
+- **Board inbox** lets you send multiple boards together and receive them individually. Sending the same board again updates its entry. The inbox is temporary, so download a portable bundle if you need a lasting copy.
+- **Import saved design** opens the helper’s file picker. Choose a board from a current-format `.penpot` archive and send it to Studio or save a bundle. Direct file import inside Studio is experimental and best suited to simple boards.
+- **Verification feedback** lets you return findings to Penpot for a board received through the inbox. Refresh the inbox in Penpot to see the report.
+
+## Layout, images and reusable UI
+
+- **Responsive sizing** follows supported Penpot constraints when a container changes size. **Advanced rendering** offers separate controls for rounded clipping, gradient counters and outlines, grid spans and growing column labels.
+- **Template fields** let one Studio component display a different title, price or icon for each instance. Map the component once and reuse it across the design.
+- **Image trimming** removes transparent borders while keeping the artwork in position. Skipped layers are also excluded from exported parent images.
+- **Windows upload setup** can remember your Roblox upload key on this PC. Native UI transfers still work without a key.
+
+[Interface guide](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/docs/UI-GUIDE.md) · [Troubleshooting](https://github.com/deyyzy-glitch/penpot-roblox-bridge/blob/v4.0.0/docs/TROUBLESHOOTING.md)
+
 # Penpot Bridge 3.0.0 — redesigned interfaces and native upgraded gradients
 
 ## Updating to 3.0.0
